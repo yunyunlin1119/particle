@@ -42,7 +42,6 @@ namespace Particle.Forms
             btnSend = new Button();
             btnDisconnect = new Button();
             btnTimerToggle = new Button();
-            txtMessage = new TextBox();
             lblTimerSet = new Label();
             txtTimerInterval = new TextBox();
             lblParticleSpec = new Label();
@@ -61,6 +60,7 @@ namespace Particle.Forms
             indicator03 = new Panel();
             indicator05 = new Panel();
             indicator10 = new Panel();
+            txtMessage = new TextBox();
             groupBoxChart = new GroupBox();
             pictureBoxChart = new PictureBox();
             timer1 = new System.Windows.Forms.Timer(components);
@@ -103,6 +103,7 @@ namespace Particle.Forms
             groupBoxMonitor.Controls.Add(indicator03);
             groupBoxMonitor.Controls.Add(indicator05);
             groupBoxMonitor.Controls.Add(indicator10);
+            groupBoxMonitor.Font = new Font("Microsoft JhengHei UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
             groupBoxMonitor.Location = new Point(12, 12);
             groupBoxMonitor.Name = "groupBoxMonitor";
             groupBoxMonitor.Size = new Size(1035, 293);
@@ -218,15 +219,6 @@ namespace Particle.Forms
             btnTimerToggle.TabIndex = 10;
             btnTimerToggle.Text = "Timer Disable";
             btnTimerToggle.Click += BtnTimerToggle_Click;
-            // 
-            // txtMessage
-            // 
-            txtMessage.Location = new Point(15, 22);
-            txtMessage.Multiline = true;
-            txtMessage.Name = "txtMessage";
-            txtMessage.ReadOnly = true;
-            txtMessage.Size = new Size(997, 97);
-            txtMessage.TabIndex = 11;
             // 
             // lblTimerSet
             // 
@@ -382,6 +374,15 @@ namespace Particle.Forms
             indicator10.Name = "indicator10";
             indicator10.Size = new Size(25, 25);
             indicator10.TabIndex = 29;
+            // 
+            // txtMessage
+            // 
+            txtMessage.Location = new Point(15, 22);
+            txtMessage.Multiline = true;
+            txtMessage.Name = "txtMessage";
+            txtMessage.ReadOnly = true;
+            txtMessage.Size = new Size(997, 97);
+            txtMessage.TabIndex = 11;
             // 
             // groupBoxChart
             // 

@@ -6,6 +6,7 @@ using System.Net.Sockets;
 using System.Windows.Forms;
 using Particle.Helpers;
 using Particle.Models;
+using static System.ComponentModel.Design.ObjectSelectorEditor;
 
 namespace Particle.Forms
 {
@@ -45,6 +46,15 @@ namespace Particle.Forms
         private List<int> chart10Data = new List<int>();
         private const int MaxChartPoints = 70;
 
+        //// Windows Authentication（推薦）
+        //private static readonly string ConnectionString = 
+        //    @"Server=localhost;Database=Particle_DB;Integrated Security=true;";
+
+        // SQL Server Authentication
+        private static readonly string ConnectionString = 
+            @"Server=localhost;Database=Particle_DB;User Id=sa;Password=ada0429!;";
+
+      
         public MainForm()
         {
             InitializeComponent();
@@ -57,11 +67,27 @@ namespace Particle.Forms
         {
             try
             {
+                // 保存原始字體
+                Font originalFont = groupBoxMonitor.Font;
+                
+                // 改變 GroupBox 字體大小（只影響標題）
+                groupBoxMonitor.Font = new Font("Microsoft Sans Serif", 12, FontStyle.Regular);
+                
+                // 恢復所有子控件的原始字體
+                foreach (Control control in groupBoxMonitor.Controls)
+                {
+                    control.Font = originalFont;
+                }
+                
+
                 // 初始化配置檔案路徑
                 string appPath = Application.StartupPath;
                 pd_log = System.IO.Path.Combine(appPath, "particle.log");
                 pd_ini = System.IO.Path.Combine(appPath, "PD.ini");
 
+
+
+              
                 // 從 INI 檔案讀取 Alarm 路徑
                 alarm_csv = ConfigHelper.GetValue(pd_ini, "common", "Alarm_File_Path", "");
 
@@ -104,6 +130,16 @@ namespace Particle.Forms
 
                 // 設定 PictureBox 繪圖事件
                 pictureBoxChart.Paint += new PaintEventHandler(PictureBoxChart_Paint);
+
+                // 測試資料庫連接
+                if (DatabaseHelper.TestConnection())
+                {
+                    Logger.Log("Database connection successful");
+                }
+                else
+                {
+                    MessageBox.Show("Database connection failed. Check connection string.", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
 
                 Logger.Log("Application started");
             }
@@ -365,6 +401,24 @@ namespace Particle.Forms
                         else if (cnt_03 < 35 && System.IO.File.Exists(alarm_csv))
                         {
                             FileOperationHelper.DeleteFile(alarm_csv, true);
+                        }
+
+                        // 寫入資料庫
+                        bool dbResult = DatabaseHelper.InsertParticleData(
+                            selected,
+                            DateTime.Now,
+                            cnt_03,
+                            cnt_05,
+                            cnt_01
+                        );
+
+                        if (dbResult)
+                        {
+                            Logger.Log($"Data written to database: {selected},{DateTime.Now:yyyy/MM/dd HH:mm:ss},{cnt_03},{cnt_05},{cnt_01}");
+                        }
+                        else
+                        {
+                            Logger.Log("Failed to write data to database");
                         }
 
                         // 更新圖表數據
