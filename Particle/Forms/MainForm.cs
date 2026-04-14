@@ -18,6 +18,7 @@ namespace Particle.Forms
         // TCP Client
         private TcpClient tcpClient;
         private NetworkStream networkStream;
+        private readonly object tcpClientLock = new object();
 
         // 表單變數（對應 VB6 Public 變數）
         private int icount = 0;
@@ -243,21 +244,30 @@ namespace Particle.Forms
         {
             try
             {
-                tcpClient.EndConnect(ar);
-                networkStream = tcpClient.GetStream();
-
-                // 開始接收數據
-                byte[] buffer = new byte[1024];
-                networkStream.BeginRead(buffer, 0, buffer.Length, new AsyncCallback(OnDataReceived), buffer);
-
-                this.Invoke(new Action(() =>
+                lock (tcpClientLock)
                 {
-                    lblClientStatus.Text = "Connected.";
-                    comboStockerName.Enabled = false;
-                    timer2.Start();
-                }));
+                    if (tcpClient == null)
+                    {
+                        Logger.Log("Connection callback received but tcpClient was disposed");
+                        return;
+                    }
 
-                Logger.Log("Connected to server");
+                    tcpClient.EndConnect(ar);
+                    networkStream = tcpClient.GetStream();
+
+                    // 開始接收數據
+                    byte[] buffer = new byte[1024];
+                    networkStream.BeginRead(buffer, 0, buffer.Length, new AsyncCallback(OnDataReceived), buffer);
+
+                    this.Invoke(new Action(() =>
+                    {
+                        lblClientStatus.Text = "Connected.";
+                        comboStockerName.Enabled = false;
+                        timer2.Start();
+                    }));
+
+                    Logger.Log("Connected to server");
+                }
             }
             catch (Exception ex)
             {
@@ -491,17 +501,21 @@ namespace Particle.Forms
                 timer2.Stop();
                 timer1.Stop();
 
-                if (networkStream != null)
+                lock (tcpClientLock)
                 {
-                    networkStream.Close();
-                    networkStream.Dispose();
-                }
+                    if (networkStream != null)
+                    {
+                        networkStream.Close();
+                        networkStream.Dispose();
+                        networkStream = null;
+                    }
 
-                if (tcpClient != null)
-                {
-                    tcpClient.Close();
-                    tcpClient.Dispose();
-                    tcpClient = null;
+                    if (tcpClient != null)
+                    {
+                        tcpClient.Close();
+                        tcpClient.Dispose();
+                        tcpClient = null;
+                    }
                 }
 
                 lblClientStatus.Text = "Not Connected";
@@ -524,10 +538,13 @@ namespace Particle.Forms
         {
             try
             {
-                if (networkStream != null && tcpClient.Connected)
+                lock (tcpClientLock)
                 {
-                    networkStream.Write(wbyte, 0, wbyte.Length);
-                    Logger.Log("Data sent");
+                    if (networkStream != null && tcpClient != null && tcpClient.Connected)
+                    {
+                        networkStream.Write(wbyte, 0, wbyte.Length);
+                        Logger.Log("Data sent");
+                    }
                 }
             }
             catch (Exception ex)
@@ -551,10 +568,13 @@ namespace Particle.Forms
         {
             try
             {
-                if (tcpClient != null && tcpClient.Connected && networkStream != null)
+                lock (tcpClientLock)
                 {
-                    intloop = 0;
-                    networkStream.Write(wbyte, 0, wbyte.Length);
+                    if (tcpClient != null && tcpClient.Connected && networkStream != null)
+                    {
+                        intloop = 0;
+                        networkStream.Write(wbyte, 0, wbyte.Length);
+                    }
                 }
             }
             catch (Exception ex)
@@ -570,20 +590,23 @@ namespace Particle.Forms
         {
             try
             {
-                if (tcpClient != null && tcpClient.Connected)
+                lock (tcpClientLock)
                 {
-                    if (tm_ck > 70)
-                        tm_ck = 0;
-
-                    if (tm_ck > k + 2 || tm_ck < k - 2)
+                    if (tcpClient != null && tcpClient.Connected)
                     {
-                        DisconnectClient();
-                        BtnConnect_Click(null, null);
-                        tm_ck = 0;
-                        k = 0;
-                    }
+                        if (tm_ck > 70)
+                            tm_ck = 0;
 
-                    tm_ck++;
+                        if (tm_ck > k + 2 || tm_ck < k - 2)
+                        {
+                            DisconnectClient();
+                            BtnConnect_Click(null, null);
+                            tm_ck = 0;
+                            k = 0;
+                        }
+
+                        tm_ck++;
+                    }
                 }
             }
             catch (Exception ex)
