@@ -28,266 +28,416 @@ namespace Particle.Forms
         /// </summary>
         private void InitializeComponent()
         {
-            this.components = new System.ComponentModel.Container();
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.Text = "Particle Monitor Client V1.0";
-            this.ClientSize = new System.Drawing.Size(1059, 732);
-            this.MaximizeBox = false;
-            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.MainForm_FormClosing);
-            this.Load += new System.EventHandler(this.MainForm_Load);
-
-            // Frame 1 - Monitor
-            groupBoxMonitor = new System.Windows.Forms.GroupBox();
-            groupBoxMonitor.Text = "ZN-PD Particle Monitor";
-            groupBoxMonitor.Location = new System.Drawing.Point(12, 12);
-            groupBoxMonitor.Size = new System.Drawing.Size(1035, 293);
-            groupBoxMonitor.TabIndex = 0;
-            this.Controls.Add(groupBoxMonitor);
-
-            // IP Label & TextBox
-            lblIP = new System.Windows.Forms.Label();
-            lblIP.Text = "IP to connect to";
-            lblIP.Location = new System.Drawing.Point(15, 25);
-            lblIP.AutoSize = true;
+            components = new System.ComponentModel.Container();
+            groupBoxMonitor = new GroupBox();
+            lblIP = new Label();
+            txtClientIP = new TextBox();
+            lblPort = new Label();
+            txtClientPort = new TextBox();
+            lblStatus = new Label();
+            lblClientStatus = new Label();
+            groupBoxStocker = new GroupBox();
+            comboStockerName = new ComboBox();
+            btnConnect = new Button();
+            btnSend = new Button();
+            btnDisconnect = new Button();
+            btnTimerToggle = new Button();
+            txtMessage = new TextBox();
+            lblTimerSet = new Label();
+            txtTimerInterval = new TextBox();
+            lblParticleSpec = new Label();
+            lbl03um = new Label();
+            txt03Spec = new TextBox();
+            lbl05um = new Label();
+            txt05Spec = new TextBox();
+            lbl10um = new Label();
+            txt10Spec = new TextBox();
+            lbl03umVal = new Label();
+            txt03Value = new TextBox();
+            lbl05umVal = new Label();
+            txt05Value = new TextBox();
+            lbl10umVal = new Label();
+            txt10Value = new TextBox();
+            indicator03 = new Panel();
+            indicator05 = new Panel();
+            indicator10 = new Panel();
+            groupBoxChart = new GroupBox();
+            pictureBoxChart = new PictureBox();
+            timer1 = new System.Windows.Forms.Timer(components);
+            timer2 = new System.Windows.Forms.Timer(components);
+            timer3 = new System.Windows.Forms.Timer(components);
+            groupBoxMonitor.SuspendLayout();
+            groupBoxStocker.SuspendLayout();
+            groupBoxChart.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)pictureBoxChart).BeginInit();
+            SuspendLayout();
+            // 
+            // groupBoxMonitor
+            // 
             groupBoxMonitor.Controls.Add(lblIP);
-
-            txtClientIP = new System.Windows.Forms.TextBox();
-            txtClientIP.Text = "192.168.1.99";
-            txtClientIP.Location = new System.Drawing.Point(147, 25);
-            txtClientIP.Size = new System.Drawing.Size(194, 23);
             groupBoxMonitor.Controls.Add(txtClientIP);
-
-            // Port Label & TextBox
-            lblPort = new System.Windows.Forms.Label();
-            lblPort.Text = "Connect to Port";
-            lblPort.Location = new System.Drawing.Point(15, 62);
-            lblPort.AutoSize = true;
             groupBoxMonitor.Controls.Add(lblPort);
-
-            txtClientPort = new System.Windows.Forms.TextBox();
-            txtClientPort.Text = "2323";
-            txtClientPort.Location = new System.Drawing.Point(147, 62);
-            txtClientPort.Size = new System.Drawing.Size(194, 23);
             groupBoxMonitor.Controls.Add(txtClientPort);
-
-            // Status Label
-            lblStatus = new System.Windows.Forms.Label();
-            lblStatus.Text = "Status";
-            lblStatus.Location = new System.Drawing.Point(15, 98);
-            lblStatus.AutoSize = true;
             groupBoxMonitor.Controls.Add(lblStatus);
-
-            lblClientStatus = new System.Windows.Forms.Label();
-            lblClientStatus.Text = "Not Connected";
-            lblClientStatus.Location = new System.Drawing.Point(147, 98);
-            lblClientStatus.AutoSize = true;
             groupBoxMonitor.Controls.Add(lblClientStatus);
-
-            // Stocker Name Label & ComboBox
-            groupBoxStocker = new System.Windows.Forms.GroupBox();
-            groupBoxStocker.Text = "Stocker Name";
-            groupBoxStocker.Location = new System.Drawing.Point(288, 180);
-            groupBoxStocker.Size = new System.Drawing.Size(158, 98);
             groupBoxMonitor.Controls.Add(groupBoxStocker);
-
-            comboStockerName = new System.Windows.Forms.ComboBox();
-            comboStockerName.Location = new System.Drawing.Point(15, 36);
-            comboStockerName.Size = new System.Drawing.Size(110, 23);
-            comboStockerName.SelectedIndexChanged += new System.EventHandler(this.ComboStockerName_SelectedIndexChanged);
-            groupBoxStocker.Controls.Add(comboStockerName);
-
-            // Connect Button
-            btnConnect = new System.Windows.Forms.Button();
-            btnConnect.Text = "Connect";
-            btnConnect.Location = new System.Drawing.Point(147, 240);
-            btnConnect.Size = new System.Drawing.Size(122, 38);
-            btnConnect.Click += new System.EventHandler(this.BtnConnect_Click);
             groupBoxMonitor.Controls.Add(btnConnect);
-
-            // Send Button
-            btnSend = new System.Windows.Forms.Button();
-            btnSend.Text = "Send";
-            btnSend.Location = new System.Drawing.Point(15, 240);
-            btnSend.Size = new System.Drawing.Size(122, 38);
-            btnSend.Enabled = false;
-            btnSend.Click += new System.EventHandler(this.BtnSend_Click);
             groupBoxMonitor.Controls.Add(btnSend);
-
-            // Disconnect Button
-            btnDisconnect = new System.Windows.Forms.Button();
-            btnDisconnect.Text = "Connect Close";
-            btnDisconnect.Location = new System.Drawing.Point(144, 240);
-            btnDisconnect.Size = new System.Drawing.Size(122, 38);
-            btnDisconnect.Enabled = false;
-            btnDisconnect.Click += new System.EventHandler(this.BtnDisconnect_Click);
             groupBoxMonitor.Controls.Add(btnDisconnect);
-
-            // Timer Toggle Button
-            btnTimerToggle = new System.Windows.Forms.Button();
-            btnTimerToggle.Text = "Timer Disable";
-            btnTimerToggle.Location = new System.Drawing.Point(12, 240);
-            btnTimerToggle.Size = new System.Drawing.Size(122, 38);
-            btnTimerToggle.Enabled = false;
-            btnTimerToggle.Click += new System.EventHandler(this.BtnTimerToggle_Click);
             groupBoxMonitor.Controls.Add(btnTimerToggle);
-
-            // Message TextBox
-            txtMessage = new System.Windows.Forms.TextBox();
-            txtMessage.Location = new System.Drawing.Point(12, 132);
-            txtMessage.Size = new System.Drawing.Size(997, 97);
-            txtMessage.Multiline = true;
-            txtMessage.ReadOnly = true;
-            groupBoxMonitor.Controls.Add(txtMessage);
-
-            // Timer Interval Label & TextBox
-            lblTimerSet = new System.Windows.Forms.Label();
-            lblTimerSet.Text = "Timer Set (ms):";
-            lblTimerSet.Location = new System.Drawing.Point(372, 48);
-            lblTimerSet.AutoSize = true;
             groupBoxMonitor.Controls.Add(lblTimerSet);
-
-            txtTimerInterval = new System.Windows.Forms.TextBox();
-            txtTimerInterval.Text = "60000";
-            txtTimerInterval.Location = new System.Drawing.Point(492, 48);
-            txtTimerInterval.Size = new System.Drawing.Size(86, 23);
             groupBoxMonitor.Controls.Add(txtTimerInterval);
-
-            // Particle Spec Labels & TextBoxes
-            lblParticleSpec = new System.Windows.Forms.Label();
-            lblParticleSpec.Text = "Particle SPEC:";
-            lblParticleSpec.Location = new System.Drawing.Point(624, 24);
-            lblParticleSpec.AutoSize = true;
             groupBoxMonitor.Controls.Add(lblParticleSpec);
-
-            // 0.3um Spec
-            lbl03um = new System.Windows.Forms.Label();
-            lbl03um.Text = "0.3 um";
-            lbl03um.Location = new System.Drawing.Point(744, 24);
-            lbl03um.AutoSize = true;
             groupBoxMonitor.Controls.Add(lbl03um);
-
-            txt03Spec = new System.Windows.Forms.TextBox();
-            txt03Spec.Text = "30";
-            txt03Spec.Location = new System.Drawing.Point(804, 24);
-            txt03Spec.Size = new System.Drawing.Size(86, 23);
             groupBoxMonitor.Controls.Add(txt03Spec);
-
-            // 0.5um Spec
-            lbl05um = new System.Windows.Forms.Label();
-            lbl05um.Text = "0.5 um";
-            lbl05um.Location = new System.Drawing.Point(744, 48);
-            lbl05um.AutoSize = true;
             groupBoxMonitor.Controls.Add(lbl05um);
-
-            txt05Spec = new System.Windows.Forms.TextBox();
-            txt05Spec.Text = "10";
-            txt05Spec.Location = new System.Drawing.Point(804, 48);
-            txt05Spec.Size = new System.Drawing.Size(86, 23);
             groupBoxMonitor.Controls.Add(txt05Spec);
-
-            // 1.0um Spec
-            lbl10um = new System.Windows.Forms.Label();
-            lbl10um.Text = "1.0 um";
-            lbl10um.Location = new System.Drawing.Point(744, 72);
-            lbl10um.AutoSize = true;
             groupBoxMonitor.Controls.Add(lbl10um);
-
-            txt10Spec = new System.Windows.Forms.TextBox();
-            txt10Spec.Text = "1";
-            txt10Spec.Location = new System.Drawing.Point(804, 72);
-            txt10Spec.Size = new System.Drawing.Size(86, 23);
             groupBoxMonitor.Controls.Add(txt10Spec);
-
-            // Particle Values
-            lbl03umVal = new System.Windows.Forms.Label();
-            lbl03umVal.Text = "0.3 um";
-            lbl03umVal.Location = new System.Drawing.Point(825, 180);
-            lbl03umVal.AutoSize = true;
             groupBoxMonitor.Controls.Add(lbl03umVal);
-
-            txt03Value = new System.Windows.Forms.TextBox();
-            txt03Value.Text = "0";
-            txt03Value.Location = new System.Drawing.Point(888, 180);
-            txt03Value.Size = new System.Drawing.Size(86, 23);
-            txt03Value.ReadOnly = true;
             groupBoxMonitor.Controls.Add(txt03Value);
-
-            lbl05umVal = new System.Windows.Forms.Label();
-            lbl05umVal.Text = "0.5 um";
-            lbl05umVal.Location = new System.Drawing.Point(825, 216);
-            lbl05umVal.AutoSize = true;
             groupBoxMonitor.Controls.Add(lbl05umVal);
-
-            txt05Value = new System.Windows.Forms.TextBox();
-            txt05Value.Text = "0";
-            txt05Value.Location = new System.Drawing.Point(888, 216);
-            txt05Value.Size = new System.Drawing.Size(86, 23);
-            txt05Value.ReadOnly = true;
             groupBoxMonitor.Controls.Add(txt05Value);
-
-            lbl10umVal = new System.Windows.Forms.Label();
-            lbl10umVal.Text = "1.0 um";
-            lbl10umVal.Location = new System.Drawing.Point(825, 252);
-            lbl10umVal.AutoSize = true;
             groupBoxMonitor.Controls.Add(lbl10umVal);
-
-            txt10Value = new System.Windows.Forms.TextBox();
-            txt10Value.Text = "0";
-            txt10Value.Location = new System.Drawing.Point(888, 252);
-            txt10Value.Size = new System.Drawing.Size(86, 23);
-            txt10Value.ReadOnly = true;
             groupBoxMonitor.Controls.Add(txt10Value);
-
-            // Indicator Panels
-            indicator03 = new System.Windows.Forms.Panel();
-            indicator03.BackColor = System.Drawing.Color.Green;
-            indicator03.Location = new System.Drawing.Point(984, 180);
-            indicator03.Size = new System.Drawing.Size(25, 25);
             groupBoxMonitor.Controls.Add(indicator03);
-
-            indicator05 = new System.Windows.Forms.Panel();
-            indicator05.BackColor = System.Drawing.Color.Green;
-            indicator05.Location = new System.Drawing.Point(984, 216);
-            indicator05.Size = new System.Drawing.Size(25, 25);
             groupBoxMonitor.Controls.Add(indicator05);
-
-            indicator10 = new System.Windows.Forms.Panel();
-            indicator10.BackColor = System.Drawing.Color.Green;
-            indicator10.Location = new System.Drawing.Point(984, 252);
-            indicator10.Size = new System.Drawing.Size(25, 25);
             groupBoxMonitor.Controls.Add(indicator10);
-
-            // Frame 2 - Chart
-            groupBoxChart = new System.Windows.Forms.GroupBox();
-            groupBoxChart.Text = "Monitor Chart";
-            groupBoxChart.Location = new System.Drawing.Point(12, 312);
-            groupBoxChart.Size = new System.Drawing.Size(1035, 408);
-            groupBoxChart.TabIndex = 1;
-            this.Controls.Add(groupBoxChart);
-
-            pictureBoxChart = new System.Windows.Forms.PictureBox();
-            pictureBoxChart.BackColor = System.Drawing.Color.White;
-            pictureBoxChart.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            pictureBoxChart.Location = new System.Drawing.Point(12, 24);
-            pictureBoxChart.Size = new System.Drawing.Size(1009, 376);
-            pictureBoxChart.TabIndex = 0;
+            groupBoxMonitor.Location = new Point(12, 12);
+            groupBoxMonitor.Name = "groupBoxMonitor";
+            groupBoxMonitor.Size = new Size(1035, 293);
+            groupBoxMonitor.TabIndex = 0;
+            groupBoxMonitor.TabStop = false;
+            groupBoxMonitor.Text = "ZN-PD Particle Monitor";
+            // 
+            // lblIP
+            // 
+            lblIP.AutoSize = true;
+            lblIP.Location = new Point(15, 25);
+            lblIP.Name = "lblIP";
+            lblIP.Size = new Size(95, 15);
+            lblIP.TabIndex = 0;
+            lblIP.Text = "IP to connect to";
+            // 
+            // txtClientIP
+            // 
+            txtClientIP.Location = new Point(147, 25);
+            txtClientIP.Name = "txtClientIP";
+            txtClientIP.Size = new Size(194, 23);
+            txtClientIP.TabIndex = 1;
+            txtClientIP.Text = "192.168.1.99";
+            // 
+            // lblPort
+            // 
+            lblPort.AutoSize = true;
+            lblPort.Location = new Point(15, 62);
+            lblPort.Name = "lblPort";
+            lblPort.Size = new Size(95, 15);
+            lblPort.TabIndex = 2;
+            lblPort.Text = "Connect to Port";
+            // 
+            // txtClientPort
+            // 
+            txtClientPort.Location = new Point(147, 62);
+            txtClientPort.Name = "txtClientPort";
+            txtClientPort.Size = new Size(194, 23);
+            txtClientPort.TabIndex = 3;
+            txtClientPort.Text = "2323";
+            // 
+            // lblStatus
+            // 
+            lblStatus.AutoSize = true;
+            lblStatus.Location = new Point(15, 98);
+            lblStatus.Name = "lblStatus";
+            lblStatus.Size = new Size(41, 15);
+            lblStatus.TabIndex = 4;
+            lblStatus.Text = "Status";
+            // 
+            // lblClientStatus
+            // 
+            lblClientStatus.AutoSize = true;
+            lblClientStatus.Location = new Point(147, 98);
+            lblClientStatus.Name = "lblClientStatus";
+            lblClientStatus.Size = new Size(94, 15);
+            lblClientStatus.TabIndex = 5;
+            lblClientStatus.Text = "Not Connected";
+            // 
+            // groupBoxStocker
+            // 
+            groupBoxStocker.Controls.Add(comboStockerName);
+            groupBoxStocker.Location = new Point(288, 180);
+            groupBoxStocker.Name = "groupBoxStocker";
+            groupBoxStocker.Size = new Size(158, 98);
+            groupBoxStocker.TabIndex = 6;
+            groupBoxStocker.TabStop = false;
+            groupBoxStocker.Text = "Stocker Name";
+            // 
+            // comboStockerName
+            // 
+            comboStockerName.Location = new Point(15, 36);
+            comboStockerName.Name = "comboStockerName";
+            comboStockerName.Size = new Size(110, 23);
+            comboStockerName.TabIndex = 0;
+            comboStockerName.SelectedIndexChanged += ComboStockerName_SelectedIndexChanged;
+            // 
+            // btnConnect
+            // 
+            btnConnect.Location = new Point(147, 193);
+            btnConnect.Name = "btnConnect";
+            btnConnect.Size = new Size(122, 38);
+            btnConnect.TabIndex = 7;
+            btnConnect.Text = "Connect";
+            btnConnect.Click += BtnConnect_Click;
+            // 
+            // btnSend
+            // 
+            btnSend.Enabled = false;
+            btnSend.Location = new Point(15, 193);
+            btnSend.Name = "btnSend";
+            btnSend.Size = new Size(122, 38);
+            btnSend.TabIndex = 8;
+            btnSend.Text = "Send";
+            btnSend.Click += BtnSend_Click;
+            // 
+            // btnDisconnect
+            // 
+            btnDisconnect.Enabled = false;
+            btnDisconnect.Location = new Point(144, 240);
+            btnDisconnect.Name = "btnDisconnect";
+            btnDisconnect.Size = new Size(122, 38);
+            btnDisconnect.TabIndex = 9;
+            btnDisconnect.Text = "Connect Close";
+            btnDisconnect.Click += BtnDisconnect_Click;
+            // 
+            // btnTimerToggle
+            // 
+            btnTimerToggle.Enabled = false;
+            btnTimerToggle.Location = new Point(12, 240);
+            btnTimerToggle.Name = "btnTimerToggle";
+            btnTimerToggle.Size = new Size(122, 38);
+            btnTimerToggle.TabIndex = 10;
+            btnTimerToggle.Text = "Timer Disable";
+            btnTimerToggle.Click += BtnTimerToggle_Click;
+            // 
+            // txtMessage
+            // 
+            txtMessage.Location = new Point(15, 22);
+            txtMessage.Multiline = true;
+            txtMessage.Name = "txtMessage";
+            txtMessage.ReadOnly = true;
+            txtMessage.Size = new Size(997, 97);
+            txtMessage.TabIndex = 11;
+            // 
+            // lblTimerSet
+            // 
+            lblTimerSet.AutoSize = true;
+            lblTimerSet.Location = new Point(372, 48);
+            lblTimerSet.Name = "lblTimerSet";
+            lblTimerSet.Size = new Size(90, 15);
+            lblTimerSet.TabIndex = 12;
+            lblTimerSet.Text = "Timer Set (ms):";
+            // 
+            // txtTimerInterval
+            // 
+            txtTimerInterval.Location = new Point(492, 48);
+            txtTimerInterval.Name = "txtTimerInterval";
+            txtTimerInterval.Size = new Size(86, 23);
+            txtTimerInterval.TabIndex = 13;
+            txtTimerInterval.Text = "60000";
+            // 
+            // lblParticleSpec
+            // 
+            lblParticleSpec.AutoSize = true;
+            lblParticleSpec.Location = new Point(624, 24);
+            lblParticleSpec.Name = "lblParticleSpec";
+            lblParticleSpec.Size = new Size(83, 15);
+            lblParticleSpec.TabIndex = 14;
+            lblParticleSpec.Text = "Particle SPEC:";
+            // 
+            // lbl03um
+            // 
+            lbl03um.AutoSize = true;
+            lbl03um.Location = new Point(744, 24);
+            lbl03um.Name = "lbl03um";
+            lbl03um.Size = new Size(45, 15);
+            lbl03um.TabIndex = 15;
+            lbl03um.Text = "0.3 um";
+            // 
+            // txt03Spec
+            // 
+            txt03Spec.Location = new Point(804, 24);
+            txt03Spec.Name = "txt03Spec";
+            txt03Spec.Size = new Size(86, 23);
+            txt03Spec.TabIndex = 16;
+            txt03Spec.Text = "30";
+            // 
+            // lbl05um
+            // 
+            lbl05um.AutoSize = true;
+            lbl05um.Location = new Point(744, 48);
+            lbl05um.Name = "lbl05um";
+            lbl05um.Size = new Size(45, 15);
+            lbl05um.TabIndex = 17;
+            lbl05um.Text = "0.5 um";
+            // 
+            // txt05Spec
+            // 
+            txt05Spec.Location = new Point(804, 48);
+            txt05Spec.Name = "txt05Spec";
+            txt05Spec.Size = new Size(86, 23);
+            txt05Spec.TabIndex = 18;
+            txt05Spec.Text = "10";
+            // 
+            // lbl10um
+            // 
+            lbl10um.AutoSize = true;
+            lbl10um.Location = new Point(744, 72);
+            lbl10um.Name = "lbl10um";
+            lbl10um.Size = new Size(45, 15);
+            lbl10um.TabIndex = 19;
+            lbl10um.Text = "1.0 um";
+            // 
+            // txt10Spec
+            // 
+            txt10Spec.Location = new Point(804, 72);
+            txt10Spec.Name = "txt10Spec";
+            txt10Spec.Size = new Size(86, 23);
+            txt10Spec.TabIndex = 20;
+            txt10Spec.Text = "1";
+            // 
+            // lbl03umVal
+            // 
+            lbl03umVal.AutoSize = true;
+            lbl03umVal.Location = new Point(825, 180);
+            lbl03umVal.Name = "lbl03umVal";
+            lbl03umVal.Size = new Size(45, 15);
+            lbl03umVal.TabIndex = 21;
+            lbl03umVal.Text = "0.3 um";
+            // 
+            // txt03Value
+            // 
+            txt03Value.Location = new Point(888, 180);
+            txt03Value.Name = "txt03Value";
+            txt03Value.ReadOnly = true;
+            txt03Value.Size = new Size(86, 23);
+            txt03Value.TabIndex = 22;
+            txt03Value.Text = "0";
+            // 
+            // lbl05umVal
+            // 
+            lbl05umVal.AutoSize = true;
+            lbl05umVal.Location = new Point(825, 216);
+            lbl05umVal.Name = "lbl05umVal";
+            lbl05umVal.Size = new Size(45, 15);
+            lbl05umVal.TabIndex = 23;
+            lbl05umVal.Text = "0.5 um";
+            // 
+            // txt05Value
+            // 
+            txt05Value.Location = new Point(888, 216);
+            txt05Value.Name = "txt05Value";
+            txt05Value.ReadOnly = true;
+            txt05Value.Size = new Size(86, 23);
+            txt05Value.TabIndex = 24;
+            txt05Value.Text = "0";
+            // 
+            // lbl10umVal
+            // 
+            lbl10umVal.AutoSize = true;
+            lbl10umVal.Location = new Point(825, 252);
+            lbl10umVal.Name = "lbl10umVal";
+            lbl10umVal.Size = new Size(45, 15);
+            lbl10umVal.TabIndex = 25;
+            lbl10umVal.Text = "1.0 um";
+            // 
+            // txt10Value
+            // 
+            txt10Value.Location = new Point(888, 252);
+            txt10Value.Name = "txt10Value";
+            txt10Value.ReadOnly = true;
+            txt10Value.Size = new Size(86, 23);
+            txt10Value.TabIndex = 26;
+            txt10Value.Text = "0";
+            // 
+            // indicator03
+            // 
+            indicator03.BackColor = Color.Green;
+            indicator03.Location = new Point(984, 180);
+            indicator03.Name = "indicator03";
+            indicator03.Size = new Size(25, 25);
+            indicator03.TabIndex = 27;
+            // 
+            // indicator05
+            // 
+            indicator05.BackColor = Color.Green;
+            indicator05.Location = new Point(984, 216);
+            indicator05.Name = "indicator05";
+            indicator05.Size = new Size(25, 25);
+            indicator05.TabIndex = 28;
+            // 
+            // indicator10
+            // 
+            indicator10.BackColor = Color.Green;
+            indicator10.Location = new Point(984, 252);
+            indicator10.Name = "indicator10";
+            indicator10.Size = new Size(25, 25);
+            indicator10.TabIndex = 29;
+            // 
+            // groupBoxChart
+            // 
             groupBoxChart.Controls.Add(pictureBoxChart);
-
-            // Timers
-            timer1 = new System.Windows.Forms.Timer(this.components);
+            groupBoxChart.Controls.Add(txtMessage);
+            groupBoxChart.Location = new Point(12, 312);
+            groupBoxChart.Name = "groupBoxChart";
+            groupBoxChart.Size = new Size(1035, 408);
+            groupBoxChart.TabIndex = 1;
+            groupBoxChart.TabStop = false;
+            groupBoxChart.Text = "Monitor Chart";
+            // 
+            // pictureBoxChart
+            // 
+            pictureBoxChart.BackColor = Color.White;
+            pictureBoxChart.BorderStyle = BorderStyle.FixedSingle;
+            pictureBoxChart.Location = new Point(12, 24);
+            pictureBoxChart.Name = "pictureBoxChart";
+            pictureBoxChart.Size = new Size(1009, 376);
+            pictureBoxChart.TabIndex = 0;
+            pictureBoxChart.TabStop = false;
+            // 
+            // timer1
+            // 
             timer1.Interval = 5000;
-            timer1.Tick += new System.EventHandler(this.Timer1_Tick);
-
-            timer2 = new System.Windows.Forms.Timer(this.components);
+            timer1.Tick += Timer1_Tick;
+            // 
+            // timer2
+            // 
             timer2.Interval = 5000;
-            timer2.Tick += new System.EventHandler(this.Timer2_Tick);
-
-            timer3 = new System.Windows.Forms.Timer(this.components);
-            timer3.Tick += new System.EventHandler(this.Timer3_Tick);
-
-            this.ResumeLayout(false);
-            this.PerformLayout();
+            timer2.Tick += Timer2_Tick;
+            // 
+            // timer3
+            // 
+            timer3.Tick += Timer3_Tick;
+            // 
+            // MainForm
+            // 
+            AutoScaleDimensions = new SizeF(7F, 15F);
+            AutoScaleMode = AutoScaleMode.Font;
+            ClientSize = new Size(1059, 732);
+            Controls.Add(groupBoxMonitor);
+            Controls.Add(groupBoxChart);
+            MaximizeBox = false;
+            Name = "MainForm";
+            StartPosition = FormStartPosition.CenterScreen;
+            Text = "Particle Monitor Client V1.0";
+            FormClosing += MainForm_FormClosing;
+            Load += MainForm_Load;
+            groupBoxMonitor.ResumeLayout(false);
+            groupBoxMonitor.PerformLayout();
+            groupBoxStocker.ResumeLayout(false);
+            groupBoxChart.ResumeLayout(false);
+            groupBoxChart.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)pictureBoxChart).EndInit();
+            ResumeLayout(false);
         }
 
         #endregion
