@@ -1,12 +1,14 @@
 ﻿using System;
 //using System.Data.SqlClient;
 using Microsoft.Data.SqlClient;
+using Particle.Models;
 namespace Particle.Helpers
 {
     public static class DatabaseHelper
     {
         private static readonly string ConnectionString =
-            @"Server=localhost;Database=Particle_DB;User Id=sa;Password=ada0429!;TrustServerCertificate=True;";
+            //@"Server=localhost;Database=Particle_DB;User Id=sa;Password=ada0429!;TrustServerCertificate=True;";
+            $@"Server={GlobalData.SERVERNAME};Database={GlobalData.DATABASENAME};User Id={GlobalData.LOGINNAME};Password={GlobalData.PASSWORD};TrustServerCertificate=True;";
 
         public static bool InsertParticleData(string stkName, DateTime mTime, int pd03, int pd05, int pd10)
         {

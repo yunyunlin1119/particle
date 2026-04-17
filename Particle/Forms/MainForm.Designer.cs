@@ -31,6 +31,7 @@ namespace Particle.Forms
             components = new System.ComponentModel.Container();
             groupBoxMonitor = new GroupBox();
             lblIP = new Label();
+            txtMessage = new TextBox();
             txtClientIP = new TextBox();
             lblPort = new Label();
             txtClientPort = new TextBox();
@@ -60,21 +61,23 @@ namespace Particle.Forms
             indicator03 = new Panel();
             indicator05 = new Panel();
             indicator10 = new Panel();
-            txtMessage = new TextBox();
             groupBoxChart = new GroupBox();
-            pictureBoxChart = new PictureBox();
+            formsPlot1 = new ScottPlot.WinForms.FormsPlot();
             timer1 = new System.Windows.Forms.Timer(components);
             timer2 = new System.Windows.Forms.Timer(components);
             timer3 = new System.Windows.Forms.Timer(components);
+            lblTime_Main = new Label();
+            timer4 = new System.Windows.Forms.Timer(components);
             groupBoxMonitor.SuspendLayout();
             groupBoxStocker.SuspendLayout();
             groupBoxChart.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)pictureBoxChart).BeginInit();
             SuspendLayout();
             // 
             // groupBoxMonitor
             // 
+            groupBoxMonitor.Controls.Add(lblTime_Main);
             groupBoxMonitor.Controls.Add(lblIP);
+            groupBoxMonitor.Controls.Add(txtMessage);
             groupBoxMonitor.Controls.Add(txtClientIP);
             groupBoxMonitor.Controls.Add(lblPort);
             groupBoxMonitor.Controls.Add(txtClientPort);
@@ -103,13 +106,14 @@ namespace Particle.Forms
             groupBoxMonitor.Controls.Add(indicator03);
             groupBoxMonitor.Controls.Add(indicator05);
             groupBoxMonitor.Controls.Add(indicator10);
+            groupBoxMonitor.Dock = DockStyle.Top;
             groupBoxMonitor.Font = new Font("Microsoft JhengHei UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            groupBoxMonitor.Location = new Point(12, 12);
+            groupBoxMonitor.Location = new Point(0, 0);
             groupBoxMonitor.Name = "groupBoxMonitor";
-            groupBoxMonitor.Size = new Size(1035, 293);
+            groupBoxMonitor.Size = new Size(1059, 288);
             groupBoxMonitor.TabIndex = 0;
             groupBoxMonitor.TabStop = false;
-            groupBoxMonitor.Text = "ZN-PD Particle Monitor";
+            groupBoxMonitor.Text = "Parameter Setting";
             // 
             // lblIP
             // 
@@ -120,9 +124,18 @@ namespace Particle.Forms
             lblIP.TabIndex = 0;
             lblIP.Text = "IP to connect to";
             // 
+            // txtMessage
+            // 
+            txtMessage.Location = new Point(12, 131);
+            txtMessage.Multiline = true;
+            txtMessage.Name = "txtMessage";
+            txtMessage.ReadOnly = true;
+            txtMessage.Size = new Size(997, 43);
+            txtMessage.TabIndex = 11;
+            // 
             // txtClientIP
             // 
-            txtClientIP.Location = new Point(147, 25);
+            txtClientIP.Location = new Point(147, 20);
             txtClientIP.Name = "txtClientIP";
             txtClientIP.Size = new Size(194, 23);
             txtClientIP.TabIndex = 1;
@@ -139,7 +152,7 @@ namespace Particle.Forms
             // 
             // txtClientPort
             // 
-            txtClientPort.Location = new Point(147, 62);
+            txtClientPort.Location = new Point(147, 57);
             txtClientPort.Name = "txtClientPort";
             txtClientPort.Size = new Size(194, 23);
             txtClientPort.TabIndex = 3;
@@ -223,7 +236,7 @@ namespace Particle.Forms
             // lblTimerSet
             // 
             lblTimerSet.AutoSize = true;
-            lblTimerSet.Location = new Point(372, 48);
+            lblTimerSet.Location = new Point(373, 44);
             lblTimerSet.Name = "lblTimerSet";
             lblTimerSet.Size = new Size(90, 15);
             lblTimerSet.TabIndex = 12;
@@ -231,7 +244,7 @@ namespace Particle.Forms
             // 
             // txtTimerInterval
             // 
-            txtTimerInterval.Location = new Point(492, 48);
+            txtTimerInterval.Location = new Point(493, 44);
             txtTimerInterval.Name = "txtTimerInterval";
             txtTimerInterval.Size = new Size(86, 23);
             txtTimerInterval.TabIndex = 13;
@@ -240,7 +253,7 @@ namespace Particle.Forms
             // lblParticleSpec
             // 
             lblParticleSpec.AutoSize = true;
-            lblParticleSpec.Location = new Point(624, 24);
+            lblParticleSpec.Location = new Point(664, 28);
             lblParticleSpec.Name = "lblParticleSpec";
             lblParticleSpec.Size = new Size(83, 15);
             lblParticleSpec.TabIndex = 14;
@@ -249,7 +262,7 @@ namespace Particle.Forms
             // lbl03um
             // 
             lbl03um.AutoSize = true;
-            lbl03um.Location = new Point(744, 24);
+            lbl03um.Location = new Point(753, 28);
             lbl03um.Name = "lbl03um";
             lbl03um.Size = new Size(45, 15);
             lbl03um.TabIndex = 15;
@@ -266,7 +279,7 @@ namespace Particle.Forms
             // lbl05um
             // 
             lbl05um.AutoSize = true;
-            lbl05um.Location = new Point(744, 48);
+            lbl05um.Location = new Point(753, 52);
             lbl05um.Name = "lbl05um";
             lbl05um.Size = new Size(45, 15);
             lbl05um.TabIndex = 17;
@@ -283,7 +296,7 @@ namespace Particle.Forms
             // lbl10um
             // 
             lbl10um.AutoSize = true;
-            lbl10um.Location = new Point(744, 72);
+            lbl10um.Location = new Point(753, 76);
             lbl10um.Name = "lbl10um";
             lbl10um.Size = new Size(45, 15);
             lbl10um.TabIndex = 19;
@@ -375,35 +388,23 @@ namespace Particle.Forms
             indicator10.Size = new Size(25, 25);
             indicator10.TabIndex = 29;
             // 
-            // txtMessage
-            // 
-            txtMessage.Location = new Point(15, 22);
-            txtMessage.Multiline = true;
-            txtMessage.Name = "txtMessage";
-            txtMessage.ReadOnly = true;
-            txtMessage.Size = new Size(997, 97);
-            txtMessage.TabIndex = 11;
-            // 
             // groupBoxChart
             // 
-            groupBoxChart.Controls.Add(pictureBoxChart);
-            groupBoxChart.Controls.Add(txtMessage);
-            groupBoxChart.Location = new Point(12, 312);
+            groupBoxChart.Controls.Add(formsPlot1);
+            groupBoxChart.Location = new Point(0, 307);
             groupBoxChart.Name = "groupBoxChart";
-            groupBoxChart.Size = new Size(1035, 408);
+            groupBoxChart.Size = new Size(1059, 426);
             groupBoxChart.TabIndex = 1;
             groupBoxChart.TabStop = false;
             groupBoxChart.Text = "Monitor Chart";
             // 
-            // pictureBoxChart
+            // formsPlot1
             // 
-            pictureBoxChart.BackColor = Color.White;
-            pictureBoxChart.BorderStyle = BorderStyle.FixedSingle;
-            pictureBoxChart.Location = new Point(12, 24);
-            pictureBoxChart.Name = "pictureBoxChart";
-            pictureBoxChart.Size = new Size(1009, 376);
-            pictureBoxChart.TabIndex = 0;
-            pictureBoxChart.TabStop = false;
+            formsPlot1.Dock = DockStyle.Fill;
+            formsPlot1.Location = new Point(3, 19);
+            formsPlot1.Name = "formsPlot1";
+            formsPlot1.Size = new Size(1053, 404);
+            formsPlot1.TabIndex = 1;
             // 
             // timer1
             // 
@@ -418,6 +419,20 @@ namespace Particle.Forms
             // timer3
             // 
             timer3.Tick += Timer3_Tick;
+            // 
+            // lblTime_Main
+            // 
+            lblTime_Main.AutoSize = true;
+            lblTime_Main.Location = new Point(901, 19);
+            lblTime_Main.Name = "lblTime_Main";
+            lblTime_Main.Size = new Size(42, 15);
+            lblTime_Main.TabIndex = 30;
+            lblTime_Main.Text = "label1";
+            // 
+            // timer4
+            // 
+            timer4.Interval = 1000;
+            timer4.Tick += timer4_Tick;
             // 
             // MainForm
             // 
@@ -436,8 +451,6 @@ namespace Particle.Forms
             groupBoxMonitor.PerformLayout();
             groupBoxStocker.ResumeLayout(false);
             groupBoxChart.ResumeLayout(false);
-            groupBoxChart.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)pictureBoxChart).EndInit();
             ResumeLayout(false);
         }
 
@@ -477,9 +490,11 @@ namespace Particle.Forms
         private System.Windows.Forms.Panel indicator03;
         private System.Windows.Forms.Panel indicator05;
         private System.Windows.Forms.Panel indicator10;
-        private System.Windows.Forms.PictureBox pictureBoxChart;
         private System.Windows.Forms.Timer timer1;
         private System.Windows.Forms.Timer timer2;
         private System.Windows.Forms.Timer timer3;
+        private ScottPlot.WinForms.FormsPlot formsPlot1;
+        private Label lblTime_Main;
+        private System.Windows.Forms.Timer timer4;
     }
 }

@@ -25,5 +25,13 @@ namespace Particle.Models
         /// 價格陣列 2（原 Prices1()）
         /// </summary>
         public static object[] Prices1 { get; set; } = new object[0];
+
+        public static string SERVERNAME="";
+        public static string Monitor_Time="";
+        public static string DATABASENAME="";
+        public static string LOGINNAME = "";
+        public static string PASSWORD = "";
+        public static string DB_Write = "";
+        public static String logPath = Application.StartupPath + "\\log"; //Log目錄
     }
 }

@@ -4,9 +4,14 @@ using System.Drawing;
 using System.Linq;
 using System.Net.Sockets;
 using System.Windows.Forms;
+using Microsoft.VisualBasic.Logging;
 using Particle.Helpers;
 using Particle.Models;
+using ScottPlot;
+using ScottPlot.MultiplotLayouts;
 using static System.ComponentModel.Design.ObjectSelectorEditor;
+using static System.Net.WebRequestMethods;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.TrackBar;
 
 namespace Particle.Forms
 {
@@ -41,25 +46,79 @@ namespace Particle.Forms
         private byte[] rbyte;
 
         // 圖表數據（用於繪製）
-        private List<int> chart03Data = new List<int>();
-        private List<int> chart05Data = new List<int>();
-        private List<int> chart10Data = new List<int>();
-        private const int MaxChartPoints = 70;
+        //private List<int> chart03Data = new List<int>();
+        //private List<int> chart05Data = new List<int>();
+        //private List<int> chart10Data = new List<int>();
+        //private const int MaxChartPoints = 70;
+
+        // --- 1. 這裡就是「類別層級」宣告，變數要放在這裡 ---
+        // 這樣所有的 Method (InitChart, UpdateChart) 才能都看得到它們
+        List<DateTime> timeData = new List<DateTime>();
+        List<double> chart03Data = new List<double>();
+        List<double> chart05Data = new List<double>();
+        List<double> chart10Data = new List<double>();
+
 
         //// Windows Authentication（推薦）
         //private static readonly string ConnectionString = 
         //    @"Server=localhost;Database=Particle_DB;Integrated Security=true;";
 
         // SQL Server Authentication
-        private static readonly string ConnectionString = 
+        private static readonly string ConnectionString =
             @"Server=localhost;Database=Particle_DB;User Id=sa;Password=ada0429!;";
 
-      
+
         public MainForm()
         {
             InitializeComponent();
+
+            InitChart(); // 呼叫初始化
         }
 
+        private void InitChart()
+        {
+            // 這裡可以使用 timeData，因為它宣告在上面
+
+            //formsPlot1.Plot.Axes.DateTimeTicks(ScottPlot.Edge.Bottom);
+            // 強制指定底部的 tick 產生器為時間格式
+            formsPlot1.Plot.Axes.Bottom.TickGenerator = new ScottPlot.TickGenerators.DateTimeAutomatic();
+            formsPlot1.Plot.Title("Particle Monitor");
+        }
+        private void RefreshPlot()
+        {
+            // 1. 清除舊的繪圖物件
+            formsPlot1.Plot.Clear();
+
+            if (timeData.Count < 2) return;
+
+            // 2. 轉換資料格式 (X 軸必須是 double 陣列，儲存的是 DateTime 的 OADate)
+            double[] xs = timeData.Select(x => x.ToOADate()).ToArray();
+            double[] ys03 = chart03Data.ToArray();
+            double[] ys05 = chart05Data.ToArray();
+            double[] ys10 = chart10Data.ToArray();
+
+            // 3. 加入數據線 (ScottPlot 5 使用 Add.Scatter)
+            var s1 = formsPlot1.Plot.Add.Scatter(xs, ys03);
+            s1.Label = "0.3um";
+            s1.Color = ScottPlot.Colors.Red;
+
+            var s2 = formsPlot1.Plot.Add.Scatter(xs, ys05);
+            s2.Label = "0.5um";
+            s2.Color = ScottPlot.Colors.Green;
+
+            var s3 = formsPlot1.Plot.Add.Scatter(xs, ys10);
+            s3.Label = "1.0um";
+            s3.Color = ScottPlot.Colors.Blue;
+
+            // 4. 設定 X 軸為時間顯示 (這是你報錯的地方)
+            //formsPlot1.Plot.Axes.DateTimeTicks(ScottPlot.Edge.Bottom);
+            // 強制指定底部的 tick 產生器為時間格式
+            formsPlot1.Plot.Axes.Bottom.TickGenerator = new ScottPlot.TickGenerators.DateTimeAutomatic();
+
+            // 5. 自動調整縮放並重新整理介面
+            formsPlot1.Plot.Axes.AutoScale();
+            formsPlot1.Refresh();
+        }
         /// <summary>
         /// 表單加載事件（對應 Form_Load）
         /// </summary>
@@ -69,27 +128,38 @@ namespace Particle.Forms
             {
                 // 保存原始字體
                 Font originalFont = groupBoxMonitor.Font;
-                
+
                 // 改變 GroupBox 字體大小（只影響標題）
-                groupBoxMonitor.Font = new Font("Microsoft Sans Serif", 12, FontStyle.Regular);
-                
+                groupBoxMonitor.Font = new Font("Microsoft Sans Serif", 12, System.Drawing.FontStyle.Regular);
+
                 // 恢復所有子控件的原始字體
                 foreach (Control control in groupBoxMonitor.Controls)
                 {
                     control.Font = originalFont;
                 }
-                
+
 
                 // 初始化配置檔案路徑
                 string appPath = Application.StartupPath;
                 pd_log = System.IO.Path.Combine(appPath, "particle.log");
                 pd_ini = System.IO.Path.Combine(appPath, "PD.ini");
+                //Logger.WriteParticleLog($"{(comboStockerName?.Text ?? "N/A")},{DateTime.Now:yyyy/MM/dd HH:mm:ss},{cnt_03},{cnt_05},{cnt_01}", GlobalData.logPath);
+                Logger.WriteParticleLog($"{(string.IsNullOrEmpty(comboStockerName?.Text) ? "N/A" : comboStockerName.Text)},{DateTime.Now:yyyy/MM/dd HH:mm:ss},{cnt_03},{cnt_05},{cnt_01}", GlobalData.logPath);
+                timer4.Start();
 
 
 
-              
+
                 // 從 INI 檔案讀取 Alarm 路徑
                 alarm_csv = ConfigHelper.GetValue(pd_ini, "common", "Alarm_File_Path", "");
+                GlobalData.SERVERNAME = ConfigHelper.GetValue(pd_ini, "common", "SERVERNAME", "");
+                GlobalData.Monitor_Time = ConfigHelper.GetValue(pd_ini, "common", "Monitor_Time", "");
+                GlobalData.DATABASENAME = ConfigHelper.GetValue(pd_ini, "common", "DATABASENAME", "");
+                GlobalData.LOGINNAME = ConfigHelper.GetValue(pd_ini, "common", "LOGINNAME", "");
+                GlobalData.PASSWORD = ConfigHelper.GetValue(pd_ini, "common", "PASSWORD", "");
+                GlobalData.DB_Write = ConfigHelper.GetValue(pd_ini, "common", "DB_Write", "");
+
+
 
                 // 初始化 Combo 列表
                 comboStockerName.Items.Clear();
@@ -129,7 +199,7 @@ namespace Particle.Forms
                 }
 
                 // 設定 PictureBox 繪圖事件
-                pictureBoxChart.Paint += new PaintEventHandler(PictureBoxChart_Paint);
+                //pictureBoxChart.Paint += new PaintEventHandler(PictureBoxChart_Paint);
 
                 // 測試資料庫連接
                 if (DatabaseHelper.TestConnection())
@@ -369,15 +439,15 @@ namespace Particle.Forms
                     {
                         cnt_03 = int.Parse(data.Substring(38, 8), System.Globalization.NumberStyles.HexNumber);
                         txt03Value.Text = cnt_03.ToString();
-                        SetIndicatorColor(indicator03, cnt_03 > tx03_spc ? Color.Red : Color.Green);
+                        SetIndicatorColor(indicator03, cnt_03 > tx03_spc ? System.Drawing.Color.Red : System.Drawing.Color.Green);
 
                         cnt_05 = int.Parse(data.Substring(46, 8), System.Globalization.NumberStyles.HexNumber);
                         txt05Value.Text = cnt_05.ToString();
-                        SetIndicatorColor(indicator05, cnt_05 > tx05_spc ? Color.Red : Color.Green);
+                        SetIndicatorColor(indicator05, cnt_05 > tx05_spc ? System.Drawing.Color.Red : System.Drawing.Color.Green);
 
                         cnt_01 = int.Parse(data.Substring(54, 8), System.Globalization.NumberStyles.HexNumber);
                         txt10Value.Text = cnt_01.ToString();
-                        SetIndicatorColor(indicator10, cnt_01 > tx10_spc ? Color.Red : Color.Green);
+                        SetIndicatorColor(indicator10, cnt_01 > tx10_spc ? System.Drawing.Color.Red : System.Drawing.Color.Green);
 
                         // 記錄數據到 CSV
                         string timestamp = DateTime.Now.ToString("yyyy/MM/dd HH:mm:ss");
@@ -403,38 +473,63 @@ namespace Particle.Forms
                             FileOperationHelper.DeleteFile(alarm_csv, true);
                         }
 
-                        // 寫入資料庫
-                        bool dbResult = DatabaseHelper.InsertParticleData(
-                            selected,
-                            DateTime.Now,
-                            cnt_03,
-                            cnt_05,
-                            cnt_01
-                        );
+                        // 寫入資料庫(DB_Write---1:寫入、0:不寫入)
+                        if (GlobalData.DB_Write == "1")
+                        {
+                            bool dbResult = DatabaseHelper.InsertParticleData(
+                                selected,
+                                DateTime.Now,
+                                cnt_03,
+                                cnt_05,
+                                cnt_01
+                            );
 
-                        if (dbResult)
-                        {
-                            Logger.Log($"Data written to database: {selected},{DateTime.Now:yyyy/MM/dd HH:mm:ss},{cnt_03},{cnt_05},{cnt_01}");
-                        }
-                        else
-                        {
-                            Logger.Log("Failed to write data to database");
+
+                            if (dbResult)
+                            {
+                                Logger.Log($"Data written to database: {selected},{DateTime.Now:yyyy/MM/dd HH:mm:ss},{cnt_03},{cnt_05},{cnt_01}");
+
+                                // Logger.WriteParticleLog($"{comboStockerName.Text},{DateTime.Now},{cnt_03},{cnt_05},{cnt_01}", GlobalData.logPath);
+                                //Logger.WriteParticleLog($"{(comboStockerName?.Text ?? "N/A")},{DateTime.Now:yyyy/MM/dd HH:mm:ss},{cnt_03},{cnt_05},{cnt_01}", GlobalData.logPath);
+                                Logger.WriteParticleLog($"{(string.IsNullOrEmpty(comboStockerName?.Text) ? "N/A" : comboStockerName.Text)},{DateTime.Now:yyyy/MM/dd HH:mm:ss},{cnt_03},{cnt_05},{cnt_01}", GlobalData.logPath);
+                            }
+
+                            else
+                            {
+                                Logger.Log("Failed to write data to database");
+                            }
                         }
 
                         // 更新圖表數據
-                        if (chart03Data.Count >= MaxChartPoints)
-                        {
-                            chart03Data.RemoveAt(0);
-                            chart05Data.RemoveAt(0);
-                            chart10Data.RemoveAt(0);
-                        }
+                        //if (chart03Data.Count >= MaxChartPoints)
+                        //{
+                        //    chart03Data.RemoveAt(0);
+                        //    chart05Data.RemoveAt(0);
+                        //    chart10Data.RemoveAt(0);
+                        //}
 
+                        //chart03Data.Add(cnt_03);
+                        //chart05Data.Add(cnt_05);
+                        //chart10Data.Add(cnt_01);
+
+                        // 重繪圖表
+                        // pictureBoxChart.Invalidate();
+                        // 初始化圖表
+                        // --- 2. 在這裡使用時就不會報錯了 ---
+                        DateTime now = DateTime.Now;
+
+                        timeData.Add(now);
                         chart03Data.Add(cnt_03);
                         chart05Data.Add(cnt_05);
                         chart10Data.Add(cnt_01);
 
-                        // 重繪圖表
-                        pictureBoxChart.Invalidate();
+                        // 更新圖表
+                        RefreshPlot();
+
+
+
+
+
 
                         k++;
                     }
@@ -453,86 +548,86 @@ namespace Particle.Forms
         /// <summary>
         /// 圖表繪製事件
         /// </summary>
-        private void PictureBoxChart_Paint(object sender, PaintEventArgs e)
-        {
-            try
-            {
-                e.Graphics.Clear(Color.White);
+        //private void PictureBoxChart_Paint(object sender, PaintEventArgs e)
+        //{
+        //    try
+        //    {
+        //        e.Graphics.Clear(Color.White);
 
-                if (chart03Data.Count == 0)
-                    return;
+        //        if (chart03Data.Count == 0)
+        //            return;
 
-                int width = pictureBoxChart.Width;
-                int height = pictureBoxChart.Height;
-                int margin = 50;
-                int chartWidth = width - 2 * margin;
-                int chartHeight = height - 2 * margin;
+        //        int width = pictureBoxChart.Width;
+        //        int height = pictureBoxChart.Height;
+        //        int margin = 50;
+        //        int chartWidth = width - 2 * margin;
+        //        int chartHeight = height - 2 * margin;
 
-                // 繪製坐標軸
-                e.Graphics.DrawLine(Pens.Black, margin, height - margin, width - margin, height - margin); // X軸
-                e.Graphics.DrawLine(Pens.Black, margin, margin, margin, height - margin); // Y軸
+        //        // 繪製坐標軸
+        //        e.Graphics.DrawLine(Pens.Black, margin, height - margin, width - margin, height - margin); // X軸
+        //        e.Graphics.DrawLine(Pens.Black, margin, margin, margin, height - margin); // Y軸
 
-                if (chart03Data.Count < 2)
-                    return;
+        //        if (chart03Data.Count < 2)
+        //            return;
 
-                // 計算最大值
-                int maxValue = Math.Max(
-                    Math.Max(chart03Data.Max(), chart05Data.Max()),
-                    chart10Data.Max()
-                );
-                maxValue = Math.Max(maxValue, 100); // 最少 100
+        //        // 計算最大值
+        //        int maxValue = Math.Max(
+        //            Math.Max(chart03Data.Max(), chart05Data.Max()),
+        //            chart10Data.Max()
+        //        );
+        //        maxValue = Math.Max(maxValue, 100); // 最少 100
 
-                // 計算點之間的距離
-                float pointDistance = (float)chartWidth / (chart03Data.Count - 1);
+        //        // 計算點之間的距離
+        //        float pointDistance = (float)chartWidth / (chart03Data.Count - 1);
 
-                // 繪製 0.3um 數據線（紅色）
-                for (int i = 0; i < chart03Data.Count - 1; i++)
-                {
-                    float x1 = margin + i * pointDistance;
-                    float y1 = height - margin - (float)(chart03Data[i] * chartHeight / maxValue);
-                    float x2 = margin + (i + 1) * pointDistance;
-                    float y2 = height - margin - (float)(chart03Data[i + 1] * chartHeight / maxValue);
-                    e.Graphics.DrawLine(new Pen(Color.Red, 2), x1, y1, x2, y2);
-                }
+        //        // 繪製 0.3um 數據線（紅色）
+        //        for (int i = 0; i < chart03Data.Count - 1; i++)
+        //        {
+        //            float x1 = margin + i * pointDistance;
+        //            float y1 = height - margin - (float)(chart03Data[i] * chartHeight / maxValue);
+        //            float x2 = margin + (i + 1) * pointDistance;
+        //            float y2 = height - margin - (float)(chart03Data[i + 1] * chartHeight / maxValue);
+        //            e.Graphics.DrawLine(new Pen(Color.Red, 2), x1, y1, x2, y2);
+        //        }
 
-                // 繪製 0.5um 數據線（綠色）
-                for (int i = 0; i < chart05Data.Count - 1; i++)
-                {
-                    float x1 = margin + i * pointDistance;
-                    float y1 = height - margin - (float)(chart05Data[i] * chartHeight / maxValue);
-                    float x2 = margin + (i + 1) * pointDistance;
-                    float y2 = height - margin - (float)(chart05Data[i + 1] * chartHeight / maxValue);
-                    e.Graphics.DrawLine(new Pen(Color.Green, 2), x1, y1, x2, y2);
-                }
+        //        // 繪製 0.5um 數據線（綠色）
+        //        for (int i = 0; i < chart05Data.Count - 1; i++)
+        //        {
+        //            float x1 = margin + i * pointDistance;
+        //            float y1 = height - margin - (float)(chart05Data[i] * chartHeight / maxValue);
+        //            float x2 = margin + (i + 1) * pointDistance;
+        //            float y2 = height - margin - (float)(chart05Data[i + 1] * chartHeight / maxValue);
+        //            e.Graphics.DrawLine(new Pen(Color.Green, 2), x1, y1, x2, y2);
+        //        }
 
-                // 繪製 1.0um 數據線（藍色）
-                for (int i = 0; i < chart10Data.Count - 1; i++)
-                {
-                    float x1 = margin + i * pointDistance;
-                    float y1 = height - margin - (float)(chart10Data[i] * chartHeight / maxValue);
-                    float x2 = margin + (i + 1) * pointDistance;
-                    float y2 = height - margin - (float)(chart10Data[i + 1] * chartHeight / maxValue);
-                    e.Graphics.DrawLine(new Pen(Color.Blue, 2), x1, y1, x2, y2);
-                }
+        //        // 繪製 1.0um 數據線（藍色）
+        //        for (int i = 0; i < chart10Data.Count - 1; i++)
+        //        {
+        //            float x1 = margin + i * pointDistance;
+        //            float y1 = height - margin - (float)(chart10Data[i] * chartHeight / maxValue);
+        //            float x2 = margin + (i + 1) * pointDistance;
+        //            float y2 = height - margin - (float)(chart10Data[i + 1] * chartHeight / maxValue);
+        //            e.Graphics.DrawLine(new Pen(Color.Blue, 2), x1, y1, x2, y2);
+        //        }
 
-                // 繪製圖例
-                using (Font font = new Font("Arial", 10))
-                {
-                    e.Graphics.DrawString("0.3um (Red)", font, Brushes.Red, width - 150, margin);
-                    e.Graphics.DrawString("0.5um (Green)", font, Brushes.Green, width - 150, margin + 20);
-                    e.Graphics.DrawString("1.0um (Blue)", font, Brushes.Blue, width - 150, margin + 40);
-                }
-            }
-            catch (Exception ex)
-            {
-                Logger.Log($"PictureBoxChart_Paint error: {ex.Message}");
-            }
-        }
+        //        // 繪製圖例
+        //        using (Font font = new Font("Arial", 10))
+        //        {
+        //            e.Graphics.DrawString("0.3um (Red)", font, Brushes.Red, width - 150, margin);
+        //            e.Graphics.DrawString("0.5um (Green)", font, Brushes.Green, width - 150, margin + 20);
+        //            e.Graphics.DrawString("1.0um (Blue)", font, Brushes.Blue, width - 150, margin + 40);
+        //        }
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        Logger.Log($"PictureBoxChart_Paint error: {ex.Message}");
+        //    }
+        //}
 
         /// <summary>
         /// 設定指示燈顏色
         /// </summary>
-        private void SetIndicatorColor(Control control, Color color)
+        private void SetIndicatorColor(Control control, System.Drawing.Color color)
         {
             control.BackColor = color;
         }
@@ -613,11 +708,42 @@ namespace Particle.Forms
         /// </summary>
         private void Timer1_Tick(object sender, EventArgs e)
         {
+            // 若無法連上 Server (Timer1.Interval = 5000) 則關閉連結
+            //       Label5.Caption = "Client could not find server."
+            //'MsgBox "Client could not find server.", vbCritical
+
+
+            //' 檢查 Winsock 是否已經關閉連結
+            //If WskClient.State<> sckClosed Then
+            //    WskClient.Close
+            //End If
+
+
+            //cmdConnect.Enabled = True
+            //Timer1.Enabled = False
+            // lblClientStatus = "Not Connected."
+            if (tcpClient == null)
+            {
+                tcpClient.Close();
+                tcpClient.Dispose();
+                tcpClient = null;
+                lblClientStatus.Text = "Not Connected";
+                btnConnect.Enabled = true;
+                btnDisconnect.Enabled = false;
+                btnSend.Enabled = false;
+                btnTimerToggle.Enabled = false;
+                comboStockerName.Enabled = true;
+                timer1.Enabled = false;
+            }
+
+
+
         }
 
         /// <summary>
         /// 計時器 2 事件（定期發送數據）
         /// </summary>
+        /// 
         private void Timer2_Tick(object sender, EventArgs e)
         {
             try
@@ -688,6 +814,13 @@ namespace Particle.Forms
                 timer2.Start();
                 btnTimerToggle.Text = "Timer Disable";
             }
+        }
+
+        private void timer4_Tick(object sender, EventArgs e)
+        {
+            // 更新系統時間
+           // lblTime_Main.Text = DateTime.Now.ToString("yyyy/MM/dd HH:mm:ss");
+            this.Text = $"Particle Monitor V1.0  --  {DateTime.Now.ToString("yyyy/MM/dd HH:mm:ss")}";
         }
     }
 }

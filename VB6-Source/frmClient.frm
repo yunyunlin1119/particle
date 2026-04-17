@@ -1,6 +1,6 @@
 VERSION 5.00
-Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.OCX"
-Object = "{65E121D4-0C60-11D2-A9FC-0000F8754DA1}#2.0#0"; "MSCHRT20.OCX"
+Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.ocx"
+Object = "{65E121D4-0C60-11D2-A9FC-0000F8754DA1}#2.0#0"; "mschrt20.ocx"
 Begin VB.Form frmClient 
    BorderStyle     =   1  '單線固定
    Caption         =   "Particle Monitor Client V1.0"
@@ -73,15 +73,15 @@ Begin VB.Form frmClient
       Height          =   2925
       Left            =   113
       TabIndex        =   3
-      Top             =   90
+      Top             =   120
       Width           =   10365
       Begin VB.Frame Frame3 
-         Caption         =   "Stocker Name"
+         Caption         =   "Stocker Name(A Bay)"
          Height          =   975
          Left            =   2880
          TabIndex        =   36
          Top             =   1800
-         Width           =   1575
+         Width           =   1815
          Begin VB.ComboBox Combo1 
             Height          =   300
             Left            =   240
@@ -209,6 +209,24 @@ Begin VB.Form frmClient
          Top             =   615
          Width           =   1935
       End
+      Begin VB.Label lblClientStatus 
+         Caption         =   "DB Not Connected"
+         Height          =   255
+         Index           =   1
+         Left            =   5280
+         TabIndex        =   39
+         Top             =   960
+         Width           =   1695
+      End
+      Begin VB.Label Label3 
+         Caption         =   "DB Connect Status"
+         Height          =   255
+         Index           =   1
+         Left            =   3720
+         TabIndex        =   38
+         Top             =   960
+         Width           =   1455
+      End
       Begin VB.Label Label15 
          Height          =   255
          Left            =   3000
@@ -225,14 +243,14 @@ Begin VB.Form frmClient
       End
       Begin VB.Label Label13 
          Height          =   255
-         Left            =   5040
+         Left            =   6600
          TabIndex        =   30
          Top             =   1080
          Width           =   855
       End
       Begin VB.Label Label12 
          Height          =   255
-         Left            =   5040
+         Left            =   6600
          TabIndex        =   29
          Top             =   840
          Width           =   855
@@ -352,6 +370,7 @@ Begin VB.Form frmClient
       Begin VB.Label Label3 
          Caption         =   "Status"
          Height          =   255
+         Index           =   0
          Left            =   150
          TabIndex        =   7
          Top             =   975
@@ -360,6 +379,7 @@ Begin VB.Form frmClient
       Begin VB.Label lblClientStatus 
          Caption         =   "Not Connected"
          Height          =   255
+         Index           =   0
          Left            =   1470
          TabIndex        =   6
          Top             =   975
@@ -393,7 +413,7 @@ Public rstr As String
 Public k As Long
  
 Public cmd, cmd1 As String
-Public cnt_03, cnt_05, cnt_01 As Integer
+Public cnt_03, cnt_05, cnt_01 As Double
 Public nmb As Integer
 Public strData As String
 Public PD_log As String
@@ -410,37 +430,97 @@ Private Sub Combo1_Click()
 Dim index As Integer
 
 
-If lblClientStatus <> "Connected." Then
+If lblClientStatus(0) <> "Connected." Then
 Combo1.Enabled = True
 'index = Combo1.ListIndex
 Select Case Combo1.List(Combo1.ListIndex)
+Case "SA01":
+      txtClientIP = "192.168.1.111"
+      Frame3.Caption = "Stocker Name(A Bay)"
+Case "SA02":
+      txtClientIP = "192.168.1.102"
+      Frame3.Caption = "Stocker Name(A Bay)"
 Case "SA03":
-      txtClientIP = "192.168.1.103"
+      txtClientIP = "192.168.1.113"
+      Frame3.Caption = "Stocker Name(A Bay)"
      ' Alarm_csv = Mid(CTGetProfileString(PD_ini, "common", "Alarm_File_Path"), 1, 26) + "_" + Combo1.List(Combo1.ListIndex) + ".csv"
 Case "SA04":
       txtClientIP = "192.168.1.104"
+      Frame3.Caption = "Stocker Name(A Bay)"
 Case "SA05":
       txtClientIP = "192.168.1.99"
+      Frame3.Caption = "Stocker Name(A Bay)"
 Case "SA06":
       txtClientIP = "192.168.2.106"
+      Frame3.Caption = "Stocker Name(B Bay)"
 Case "SA07":
       txtClientIP = "192.168.1.107"
+      Frame3.Caption = "Stocker Name(A Bay)"
 Case "SA08":
       txtClientIP = "192.168.2.108"
+      Frame3.Caption = "Stocker Name(B Bay)"
 Case "SA09":
-      txtClientIP = "192.168.2.109"
+      txtClientIP = "192.168.3.109"
+      Frame3.Caption = "Stocker Name(C Bay)"
 Case "SA10":
       txtClientIP = "192.168.4.110"
+      Frame3.Caption = "Stocker Name(D Bay)"
 Case "SA11":
       txtClientIP = "192.168.4.99"
+      Frame3.Caption = "Stocker Name(D Bay)"
 Case "SA12":
-      txtClientIP = "192.168.4.112"
+      txtClientIP = "192.168.3.112"
+      Frame3.Caption = "Stocker Name(C Bay)"
 Case "SA13":
       txtClientIP = "192.168.4.113"
+      Frame3.Caption = "Stocker Name(D Bay)"
 Case "SA14":
       txtClientIP = "192.168.2.114"
-Case "AGV":
-      txtClientIP = "192.168.1.104"
+      Frame3.Caption = "Stocker Name(B Bay)"
+Case "AGV_A":
+      txtClientIP = "192.168.1.180"
+      Frame3.Caption = "AGV (A Bay)"
+Case "AGV_B":
+      txtClientIP = "192.168.2.180"
+      Frame3.Caption = "AGV (B Bay)"
+Case "AGV_C":
+      txtClientIP = "192.168.3.180"
+      Frame3.Caption = "AGV (C Bay)"
+Case "AGV_D":
+      txtClientIP = "192.168.4.180"
+      Frame3.Caption = "AGV (D Bay)"
+Case "LIM":
+      txtClientIP = "192.168.2.15"
+      Frame3.Caption = "Stocker Name(B Bay)"
+'Case "SF01":
+'      txtClientIP = "192.168.68.201"
+'      Frame3.Caption = "Stocker Name(A Line)"
+'Case "SF02":
+'      txtClientIP = "192.168.68.202"
+'      Frame3.Caption = "Stocker Name(B Line)"
+'Case "SF03":
+'      txtClientIP = "192.168.68.203"
+'      Frame3.Caption = "Stocker Name(C Line)"
+      
+Case "CST":
+      txtClientIP = "192.168.1.106"
+      Frame3.Caption = "Stocker Name(A Bay)"
+      
+Case "SA4_MGV":
+      txtClientIP = "192.168.2.104"
+      Frame3.Caption = "Stocker Name(B Bay)"
+Case "SA7_MGV":
+      txtClientIP = "192.168.2.107"
+      Frame3.Caption = "Stocker Name(B Bay)"
+      
+Case "SA3_LS1":
+      txtClientIP = "192.168.1.106"
+      Frame3.Caption = "Stocker Name(A Bay)"
+      
+Case "SAC0":
+      txtClientIP = "192.168.68.114"
+      Frame3.Caption = "Stocker Name(Cell)"
+      
 
 End Select
 Else
@@ -449,7 +529,7 @@ Else
 
 MsgBox "狀態為連線中,請斷開連線後再進行更改!"
 End If
- Alarm_csv = Mid(CTGetProfileString(PD_ini, "common", "Alarm_File_Path"), 1, 26) + "_" + Combo1.List(Combo1.ListIndex) + ".csv"
+ Alarm_csv = Mid(CTGetProfileString(PD_ini, "common", "Alarm_File_Path"), 1, 26) + "PD_Alarm_" + Combo1.List(Combo1.ListIndex) + ".csv"
 
 End Sub
 
@@ -480,15 +560,20 @@ Timer2.Enabled = False
 cmdConnect.Enabled = True
 send.Enabled = False
 'Command3.Enabled = False
-lblClientStatus = "Not Connected"
+lblClientStatus(0) = "Not Connected"
 Combo1.Enabled = True
 End Sub
 
 
 
-Private Sub Form_Load()
+ Sub Form_Load()
     ' 使用 TCP Protocol
+    'mysql_w ("omron_pd_rawdata")
     
+   ' Call sqlstr_make1("Daily")
+    
+    Combo1.AddItem "SA01"
+    Combo1.AddItem "SA02"
     Combo1.AddItem "SA03"
     Combo1.AddItem "SA04"
     Combo1.AddItem "SA05" '192.168.1.99
@@ -501,8 +586,20 @@ Private Sub Form_Load()
     Combo1.AddItem "SA12"
     Combo1.AddItem "SA13" '192.168.4.113
     Combo1.AddItem "SA14"
-    Combo1.AddItem "AGV"
+    Combo1.AddItem "SAC0"
+    Combo1.AddItem "AGV_A"
+    Combo1.AddItem "AGV_B"
+    Combo1.AddItem "AGV_C"
+    Combo1.AddItem "AGV_D"
+    Combo1.AddItem "LIM"
+    Combo1.AddItem "SF01"
+    Combo1.AddItem "SF02"
+    Combo1.AddItem "SF03"
     Combo1.AddItem "CST"
+    Combo1.AddItem "SA4_MGV"
+    Combo1.AddItem "SA7_MGV"
+    Combo1.AddItem "SA3_LS1"
+    
     Combo1.ListIndex = 0
     
    
@@ -510,7 +607,7 @@ Private Sub Form_Load()
     
     PD_log = App.Path & "\particle.log"
     PD_ini = App.Path & "\PD.ini"
-    Alarm_csv = CTGetProfileString(PD_ini, "common", "Alarm_File_Path")
+    'Alarm_csv = CTGetProfileString(PD_ini, "common", "Alarm_File_Path")
     
     
     
@@ -577,6 +674,7 @@ Private Sub cmdConnect_Click()
     If LCase(txtClientIP) = "localhost" Then
         WskClient.RemoteHost = "127.0.0.1"
     Else
+        
         WskClient.RemoteHost = txtClientIP
     End If
     
@@ -593,16 +691,12 @@ Private Sub cmdConnect_Click()
         Exit Sub
     End If
     cmdConnect.Enabled = False
-    lblClientStatus = "Connecting."
+    lblClientStatus(0) = "Connecting."
    ' cmdConnect.Enabled = False
 End Sub
 
 
 
-
-Private Sub Frame1_DragDrop(Source As Control, X As Single, Y As Single)
-
-End Sub
 
 Private Sub send_Click()
 WskClient.SendData wbyte
@@ -639,6 +733,7 @@ End Sub
 
 Private Sub Timer3_Timer()
 
+
 If WskClient.State = sckConnected Then
 
 If tm_ck > 70 Then
@@ -653,6 +748,12 @@ If tm_ck > k + 2 Or tm_ck < k - 2 Then
     k = 0
 End If
 tm_ck = tm_ck + 1
+
+Else
+ 'If WskClient.State <> sckConnecting Or WskClient.State <> sckError Then
+  WskClient.Close
+  Call cmdConnect_Click  ' Auto Reconnected 20210627 modify by Ethan
+ 'End If
 End If
 
 End Sub
@@ -664,7 +765,7 @@ Private Sub WskClient_Connect()
        Timer2.Enabled = True
     End If
     
-    lblClientStatus = "Connected."
+    lblClientStatus(0) = "Connected."
     Combo1.Enabled = False
 
     
@@ -690,46 +791,52 @@ Private Sub WskClient_DataArrival(ByVal bytesTotal As Long)
     Text1.Text = strData
     Label5.Caption = Len(strData)
     cnt_03 = "&H" & Mid(Text1.Text, 39, 8)
-    tx03.Text = CInt(cnt_03)
+    tx03.Text = CDbl(cnt_03)
     
-    If CInt(cnt_03) > tx03_spc Then
+    If CDbl(cnt_03) > tx03_spc Then
     Shape1(0).FillColor = &HFF&
     Else
     Shape1(0).FillColor = &HFF00&
     End If
     
     cnt_05 = "&H" & Mid(Text1.Text, 47, 8)
-    tx05.Text = CInt(cnt_05)
+    tx05.Text = CDbl(cnt_05)
     
-    If CInt(cnt_05) > tx05_spc Then
+    If CDbl(cnt_05) > tx05_spc Then
     Shape1(1).FillColor = &HFF&
     Else
     Shape1(1).FillColor = &HFF00&
     End If
     
     cnt_01 = "&H" & Mid(Text1.Text, 55, 8)
-    tx10.Text = CInt(cnt_01)
+    tx10.Text = CDbl(cnt_01)
     
-    If CInt(cnt_01) > tx10_spc Then
+    If CDbl(cnt_01) > tx10_spc Then
     Shape1(2).FillColor = &HFF&
     Else
     Shape1(2).FillColor = &HFF00&
     End If
     
     PD_csv = App.Path & "\PD_" & Format(Now(), "yyyymmdd") & ".csv"
-    Output_Log Format(Now(), "yyyy/mm/dd hh:mm:ss") & "," & CInt(cnt_03) & "," & CInt(cnt_05) & "," & CInt(cnt_01), PD_csv
+    Output_Log Format(Now(), "yyyy/mm/dd hh:mm:ss") & "," & CDbl(cnt_03) & "," & CDbl(cnt_05) & "," & CDbl(cnt_01), PD_csv
     
     PD_csv = App.Path & "\PD_" & Format(Now(), "yyyymmdd") & "_" & Combo1.List(Combo1.ListIndex) & ".csv"
     
     'Output_Log Now() & " 0.3um :" & CInt(cnt_03) & " 0.5um :" & CInt(cnt_05) & " 1.0um :" & CInt(cnt_01), PD_log
-    Output_Log Format(Now(), "yyyy/mm/dd hh:mm:ss") & "," & CInt(cnt_03) & "," & CInt(cnt_05) & "," & CInt(cnt_01), PD_csv
+    Output_Log Format(Now(), "yyyy/mm/dd hh:mm:ss") & "," & CDbl(cnt_03) & "," & CDbl(cnt_05) & "," & CDbl(cnt_01), PD_csv
+    
+    
+    
+    'insert my sql db
+    Call mysql_w("omron_pd_rawdata", Format(Now(), "yyyy/mm/dd hh:mm:ss"), Combo1.List(Combo1.ListIndex), CDbl(cnt_03), CDbl(cnt_05), CDbl(cnt_01))
+    
     
     '==============================================
     'Add alarm signal by ck 2020/01/13
     '==============================================
-    If CInt(cnt_03) >= 35 And Dir(Alarm_csv) = "" Then
+    If CDbl(cnt_03) >= 35 And Dir(Alarm_csv) = "" Then
      '  Alarm_csv = "D:\BmsHmi\BmsData\PD_Alarm.csv"
-       Output_Log Format(Now(), "yyyy/mm/dd hh:mm:ss") & "," & CInt(cnt_03) & "," & CInt(cnt_05) & "," & CInt(cnt_01), Alarm_csv
+       Output_Log Format(Now(), "yyyy/mm/dd hh:mm:ss") & "," & CDbl(cnt_03) & "," & CDbl(cnt_05) & "," & CDbl(cnt_01), Alarm_csv
     Else
     
        If Dir(Alarm_csv) <> "" Then Call DeleteFile(Alarm_csv, True)
@@ -763,13 +870,13 @@ Private Sub WskClient_DataArrival(ByVal bytesTotal As Long)
          frmClient.MSChart1.RowLabel = CStr(Format(Now(), "hh:mm:ss"))
          frmClient.MSChart1.Column = 1
          frmClient.MSChart1.ColumnLabel = "0.3um"
-         frmClient.MSChart1.Data = CInt(cnt_03)
+         frmClient.MSChart1.data = CDbl(cnt_03)
          frmClient.MSChart1.Column = 2
          frmClient.MSChart1.ColumnLabel = "0.5um"
-         frmClient.MSChart1.Data = CInt(cnt_05)
+         frmClient.MSChart1.data = CDbl(cnt_05)
          frmClient.MSChart1.Column = 3
          frmClient.MSChart1.ColumnLabel = "1.0um"
-         frmClient.MSChart1.Data = CInt(cnt_01)
+         frmClient.MSChart1.data = CDbl(cnt_01)
         
 '     Next
       k = k + 1
@@ -801,7 +908,7 @@ Private Sub WskClient_DataArrival(ByVal bytesTotal As Long)
     ' 檢查 Server 端回傳指令是否為 "CLOSE"
     If UCase(strData) = "CLOSE" Then
         WskClient.Close
-        lblClientStatus = "Closing Connection."
+        lblClientStatus(0) = "Closing Connection."
         cmdConnect.Enabled = True
     End If
     
@@ -821,6 +928,156 @@ Private Sub Timer1_Timer()
     
     cmdConnect.Enabled = True
     Timer1.Enabled = False
-     lblClientStatus = "Not Connected."
+     lblClientStatus(0) = "Not Connected."
      
 End Sub
+Public Sub mysql_w(DB_NAM As String, ST_TM As String, stk As String, pd_03 As Integer, pd_05 As Integer, pd_10 As Integer)
+    Dim mysql_con As New ADODB.Connection
+    Dim mysql_rs As New ADODB.Recordset
+    Dim Sql As String
+    On Error Resume Next
+    'Dim pd_03 As Integer
+    'Dim pd_05 As Integer
+    'Dim pd_10 As Integer
+    'Dim stk As String
+    'Dim ST_TM As String
+    'ST_TM = Format(Now, "yyyy-mm-dd hh:mm:ss")
+    'stk = "SA0120"
+    mysql_con.ConnectionString = " Provider=MSDASQL.1;Persist Security Info=False;User ID=auto;Extended Properties= DRIVER={MySQL ODBC 5.1 Driver};DESC=;DATABASE=omron_pd;SERVER=10.84.121.164;UID=auto;PASSWORD=autoauto;PORT=;OPTION=;STMT=;"
+    mysql_con.Open
+    
+    'Sql = "insert into test (VehicleID,ST_TM,EN_TM,EL_TM,ChargerID,Status,Cycle) " & _
+          "values ('" & mytran(1).VehicleID & "','" & mytran(1).ST_TM & "','" & mytran(1).EN_TM & "','" & mytran(1).EL_TM & "','" & mytran(1).ChargerID & "','" & mytran(1).Status & "','" & mytran(1).Cycle & "')"
+    If mysql_con.State = 1 Then 'fix DB connect error,don't write add by ethan 2022/04/07
+     lblClientStatus(1).Caption = "DB Connected"
+     Sql = "insert into " & DB_NAM & " (STK_NAME,m_time,pd_03,pd_05,pd_10) " & _
+           "values ('" & stk & "','" & ST_TM & "','" & pd_03 & "','" & pd_05 & "','" & pd_10 & "')"
+    
+     mysql_con.Execute (Sql)
+     mysql_con.Close
+     
+    Else
+     lblClientStatus(1).Caption = "DB Not Connected"
+     mysql_con.Close
+    End If
+    
+End Sub
+
+
+Sub sqlstr_make1(part As String)
+Dim sql_column As String
+Dim sql_str As String
+Dim start_time As String
+Dim end_time As String
+'Dim db_name As String
+Dim data(100) As String
+
+
+sql_column = ""
+db_name = "dbo.report_db"
+start_time = Format(Now() - 1, "yyyy.mm.dd hh:mm:ss")
+end_time = Format(Now(), "yyyy.mm.dd hh:mm:ss")
+
+Select Case part
+Case "Daily"
+  For i = 1 To 10
+    If i = 1 Then
+     sql_column = sql_column + "AVG(tag" & i & ") as AVG_tag" & i
+    Else
+     sql_column = sql_column + ",AVG(tag" & i & ") as AVG_tag" & i
+    End If
+  Next
+sqlstr_make = "select DATEPART(hour,dateandtime) as DateTime,Count(dateandtime) as Total_Count, " & sql_column & " from " & db_name
+sqlstr_make = sqlstr_make + " where dateandtime between '" & start_time & "' and '" & end_time & "' group by DATEPART(hour,dateandtime) order by dateandtime"
+ 'add read db and copy to excel (hour AVG Data) and write to daily_table
+  
+   Call sqlDB_w("dbo.daily_db", Format(Now(), "yyyy/mm/dd hh:mm:ss"), data())
+  
+  
+  
+  'add read db and copy to excel(day AVG Data)
+sql_column = ""
+  For i = 1 To 10
+    If i = 1 Then
+     sql_column = sql_column + "MAX(tag" & i & ") as MAX_tag" & i + ",MIN(tag" & i & ") as MIN_tag" & i
+    Else
+     sql_column = sql_column + ",MAX(tag" & i & ") as MAX_tag" & i + ",MIN(tag" & i & ") as MIN_tag" & i
+    End If
+  Next
+sqlstr_make = "select DATEPART(day,dateandtime) as DateTime,Count(dateandtime) as Total_Count, " & sql_column & " from " & db_name
+sqlstr_make = sqlstr_make + " where dateandtime between '" & start_time & "' and '" & end_time & "' group by DATEPART(day,dateandtime) order by dateandtime"
+ 
+ 'call insert daily data to daily_db
+
+ 
+ 
+ Case "Monly"
+    For i = 1 To 10
+    If i = 1 Then
+     sql_column = sql_column + "AVG(tag" & i & ") as AVG_tag" & i
+    Else
+     sql_column = sql_column + ",AVG(tag" & i & ") as AVG_tag" & i
+    End If
+  Next
+sqlstr_make = "select DATEPART(day,dateandtime) as DateTime,Count(dateandtime) as Total_Count, " & sql_column & " from " & db_name
+sqlstr_make = sqlstr_make + " where dateandtime between '" & start_time & "' and '" & end_time & "' group by DATEPART(day,dateandtime) order by dateandtime"
+
+Case "Yearly"
+   For i = 1 To 10
+    If i = 1 Then
+     sql_column = sql_column + "AVG(tag" & i & ") as AVG_tag" & i
+    Else
+     sql_column = sql_column + ",AVG(tag" & i & ") as AVG_tag" & i
+    End If
+  Next
+sqlstr_make = "select DATEPART(month,dateandtime) as DateTime,Count(dateandtime) as Total_Count, " & sql_column & " from " & db_name
+sqlstr_make = sqlstr_make + " where dateandtime between '" & start_time & "' and '" & end_time & "' group by DATEPART(month,dateandtime) order by dateandtime"
+
+   
+End Select
+
+End Sub
+
+Public Sub sqlDB_w(DB_NAM As String, ST_TM As String, tag() As String)
+    Dim mysql_con As New ADODB.Connection
+    Dim mysql_rs As New ADODB.Recordset
+    Dim Sql As String
+    Dim str1 As String
+    Dim str2 As String
+    
+    On Error Resume Next
+    'Dim pd_03 As Integer
+    'Dim pd_05 As Integer
+    'Dim pd_10 As Integer
+    'Dim stk As String
+    'Dim ST_TM As String
+    'ST_TM = Format(Now, "yyyy-mm-dd hh:mm:ss")
+    'stk = "SA0120"
+    mysql_con.ConnectionString = " Provider=MSDASQL.1;Persist Security Info=False;User ID=auto;Extended Properties= DRIVER={MySQL ODBC 5.1 Driver};DESC=;DATABASE=omron_pd;SERVER=10.84.121.164;UID=auto;PASSWORD=autoauto;PORT=;OPTION=;STMT=;"
+    mysql_con.Open
+    
+    'Sql = "insert into test (VehicleID,ST_TM,EN_TM,EL_TM,ChargerID,Status,Cycle) " & _
+          "values ('" & mytran(1).VehicleID & "','" & mytran(1).ST_TM & "','" & mytran(1).EN_TM & "','" & mytran(1).EL_TM & "','" & mytran(1).ChargerID & "','" & mytran(1).Status & "','" & mytran(1).Cycle & "')"
+    If mysql_con.State = 1 Then 'fix DB connect error,don't write add by ethan 2022/04/07
+     lblClientStatus(1).Caption = "DB Connected"
+     
+    For i = 1 To 10
+      str1 = str1 + "," & "tag" & i
+      str2 = str2 + ",'" & tag(i) & "'"
+    Next
+    
+    str1 = "dateadntime" + str1
+     
+     Sql = "insert into " & DB_NAM & " (" & str1 & ") " & _
+           "values ('" & ST_TM & str2 & ")"
+    
+     mysql_con.Execute (Sql)
+     mysql_con.Close
+     
+    Else
+     lblClientStatus(1).Caption = "DB Not Connected"
+     mysql_con.Close
+    End If
+    
+End Sub
+
