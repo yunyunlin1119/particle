@@ -33,5 +33,9 @@ namespace Particle.Models
         public static string PASSWORD = "";
         public static string DB_Write = "";
         public static String logPath = Application.StartupPath + "\\log"; //Log目錄
+        public static string STK1 = "";
+        public static string STK2 = "";
+        public static string STK3 = "";
+        public static string STK4 = "";
     }
 }

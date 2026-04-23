@@ -12,7 +12,7 @@ namespace Particle.Helpers
         /// <summary>
         /// 輸出日誌至檔案
         /// </summary>
-        public static void Log(string message, string filePath = null)
+        public static void Log(string message, string? filePath = null)
         {
             try
             {
@@ -23,10 +23,20 @@ namespace Particle.Helpers
                 }
 
                 // 確保目錄存在
-                string directory = Path.GetDirectoryName(filePath);
-                if (!Directory.Exists(directory))
+                //string directory = Path.GetDirectoryName(filePath);
+                //if (!Directory.Exists(directory))
+                //{
+                //    Directory.CreateDirectory(directory);
+                //}
+                string? directory = Path.GetDirectoryName(filePath); // 使用 string? 代表可能為 null
+
+                // 檢查 directory 不為空且不是空字串
+                if (!string.IsNullOrEmpty(directory))
                 {
-                    Directory.CreateDirectory(directory);
+                    if (!Directory.Exists(directory))
+                    {
+                        Directory.CreateDirectory(directory);
+                    }
                 }
 
                 // 以附加模式寫入
