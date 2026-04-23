@@ -285,7 +285,7 @@ namespace Particle.Forms
             {
                 timer1.Start();
                 btnTimerToggle.Enabled = true;
-                btnTimerToggle.Enabled = true;
+                //btnTimerToggle.Enabled = true;
                 btnSend.Enabled = true;
 
                 // 重置計數
@@ -756,21 +756,80 @@ namespace Particle.Forms
             //cmdConnect.Enabled = True
             //Timer1.Enabled = False
             // lblClientStatus = "Not Connected."
+            //if (tcpClient == null)
+            //{
+            //    tcpClient.Close();
+            //    tcpClient.Dispose();
+            //    tcpClient = null;
+            //    lblClientStatus.Text = "Not Connected";
+            //    statusIndicator_Connect.Status = LightStatus.Disconnected;
+            //    btnConnect.Enabled = true;
+            //    btnTimerToggle.Enabled = false;
+            //    btnSend.Enabled = false;
+            //    btnTimerToggle.Enabled = false;
+            //    comboStockerName.Enabled = true;
+            //    timer1.Enabled = false;
+            //}
+            // 1. 只有在 tcpClient 存在（不為 null）時，才需要執行關閉動作
             if (tcpClient == null)
             {
-                tcpClient.Close();
-                tcpClient.Dispose();
-                tcpClient = null;
-                lblClientStatus.Text = "Not Connected";
-                statusIndicator_Connect.Status = LightStatus.Disconnected;
-                btnConnect.Enabled = true;
-                btnTimerToggle.Enabled = false;
-                btnSend.Enabled = false;
-                btnTimerToggle.Enabled = false;
-                comboStockerName.Enabled = true;
-                timer1.Enabled = false;
+                try
+                {
+                    // 2. 徹底釋放通訊資源
+                    tcpClient.Close();
+                    tcpClient.Dispose();
+
+
+                    this.Invoke(new Action(() =>
+                    {
+                        lblClientStatus.Text = "Not Connected";
+
+                        // 確保狀態燈與控制項名稱正確
+                        statusIndicator_Connect.Status = LightStatus.Disconnected;
+
+                        btnConnect.Enabled = true;
+                        btnSend.Enabled = false;
+                        btnTimerToggle.Enabled = false;
+
+                        // 斷線後允許使用者重新選擇設備
+                        comboStockerName.Enabled = true;
+
+                        // 停止自動計時器
+                        timer1.Enabled = false;
+                    }));
+
+
+                }
+                catch (Exception ex)
+                {
+                    // 3. 避免關閉異常導致 UI 凍結，建議記錄 Log
+                     Logger.Log($"斷開連線時發生異常: {ex.Message}"); 
+                }
+                finally
+                {
+                    // 4. 確保變數回歸初始狀態
+                    tcpClient = null;
+                }
             }
 
+            // 5. 更新 UI 狀態（這部分無論物件原先是否為 null，在「斷線」邏輯中都應執行）
+            //this.Invoke(new Action(() =>
+            //{
+            //    lblClientStatus.Text = "Not Connected";
+
+            //    // 確保狀態燈與控制項名稱正確
+            //    statusIndicator_Connect.Status = LightStatus.Disconnected;
+
+            //    btnConnect.Enabled = true;
+            //    btnSend.Enabled = false;
+            //    btnTimerToggle.Enabled = false;
+
+            //    // 斷線後允許使用者重新選擇設備
+            //    comboStockerName.Enabled = true;
+
+            //    // 停止自動計時器
+            //    timer1.Enabled = false;
+            //}));
 
 
         }

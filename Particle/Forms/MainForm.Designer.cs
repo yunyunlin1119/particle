@@ -191,12 +191,12 @@ namespace Particle.Forms
             // 
             // lblClientStatus
             // 
-            lblClientStatus.Location = new Point(16, 96);
+            lblClientStatus.Location = new Point(0, 96);
             lblClientStatus.Name = "lblClientStatus";
-            lblClientStatus.Size = new Size(98, 23);
+            lblClientStatus.Size = new Size(120, 23);
             lblClientStatus.TabIndex = 0;
             lblClientStatus.Text = "Not Connected";
-            lblClientStatus.TextAlign = ContentAlignment.MiddleLeft;
+            lblClientStatus.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // groupBoxStocker
             // 
@@ -212,9 +212,9 @@ namespace Particle.Forms
             // statusIndicator_Connect
             // 
             statusIndicator_Connect.BackColor = Color.Transparent;
-            statusIndicator_Connect.Location = new Point(26, 25);
+            statusIndicator_Connect.Location = new Point(16, 22);
             statusIndicator_Connect.Name = "statusIndicator_Connect";
-            statusIndicator_Connect.Size = new Size(77, 66);
+            statusIndicator_Connect.Size = new Size(83, 74);
             statusIndicator_Connect.Status = LightStatus.Disconnected;
             statusIndicator_Connect.TabIndex = 1;
             statusIndicator_Connect.Text = "statusIndicator1";
@@ -229,14 +229,14 @@ namespace Particle.Forms
             groupBoxSpec.Controls.Add(lblSpec03);
             groupBoxSpec.Location = new Point(457, 20);
             groupBoxSpec.Name = "groupBoxSpec";
-            groupBoxSpec.Size = new Size(180, 138);
+            groupBoxSpec.Size = new Size(171, 138);
             groupBoxSpec.TabIndex = 2;
             groupBoxSpec.TabStop = false;
             groupBoxSpec.Text = "Threshold Setting";
             // 
             // txt10Spec
             // 
-            txt10Spec.Location = new Point(70, 87);
+            txt10Spec.Location = new Point(74, 93);
             txt10Spec.Name = "txt10Spec";
             txt10Spec.Size = new Size(80, 23);
             txt10Spec.TabIndex = 0;
@@ -244,15 +244,15 @@ namespace Particle.Forms
             // 
             // lblSpec10
             // 
-            lblSpec10.Location = new Point(10, 90);
+            lblSpec10.Location = new Point(14, 96);
             lblSpec10.Name = "lblSpec10";
-            lblSpec10.Size = new Size(100, 23);
+            lblSpec10.Size = new Size(54, 23);
             lblSpec10.TabIndex = 1;
             lblSpec10.Text = "1.0 um";
             // 
             // txt05Spec
             // 
-            txt05Spec.Location = new Point(70, 57);
+            txt05Spec.Location = new Point(74, 63);
             txt05Spec.Name = "txt05Spec";
             txt05Spec.Size = new Size(80, 23);
             txt05Spec.TabIndex = 2;
@@ -260,15 +260,15 @@ namespace Particle.Forms
             // 
             // lblSpec05
             // 
-            lblSpec05.Location = new Point(10, 60);
+            lblSpec05.Location = new Point(14, 66);
             lblSpec05.Name = "lblSpec05";
-            lblSpec05.Size = new Size(100, 23);
+            lblSpec05.Size = new Size(54, 23);
             lblSpec05.TabIndex = 3;
             lblSpec05.Text = "0.5 um";
             // 
             // txt03Spec
             // 
-            txt03Spec.Location = new Point(70, 27);
+            txt03Spec.Location = new Point(74, 33);
             txt03Spec.Name = "txt03Spec";
             txt03Spec.Size = new Size(80, 23);
             txt03Spec.TabIndex = 4;
@@ -276,9 +276,9 @@ namespace Particle.Forms
             // 
             // lblSpec03
             // 
-            lblSpec03.Location = new Point(10, 30);
+            lblSpec03.Location = new Point(14, 36);
             lblSpec03.Name = "lblSpec03";
-            lblSpec03.Size = new Size(100, 23);
+            lblSpec03.Size = new Size(54, 23);
             lblSpec03.TabIndex = 5;
             lblSpec03.Text = "0.3 um";
             // 
@@ -398,7 +398,6 @@ namespace Particle.Forms
             groupBox1.Size = new Size(1159, 220);
             groupBox1.TabIndex = 19;
             groupBox1.TabStop = false;
-            groupBox1.Text = "groupBox1";
             // 
             // lbl03umVal
             // 
