@@ -1,18 +1,21 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.Diagnostics.Eventing.Reader; // 必須補上這行
 using System.Drawing;
 using System.Linq;
 using System.Net.Sockets;
+using System.Text.RegularExpressions;
 using System.Windows.Forms;
 using Microsoft.VisualBasic.Logging;
 using Particle.Helpers;
 using Particle.Models;
 using ScottPlot;
 using ScottPlot.MultiplotLayouts;
+using ScottPlot.WinForms;
 using static System.ComponentModel.Design.ObjectSelectorEditor;
 using static System.Net.WebRequestMethods;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.TrackBar;
-using ScottPlot.WinForms; // 必須補上這行
 namespace Particle.Forms
 {
     /// <summary>
@@ -42,6 +45,9 @@ namespace Particle.Forms
         private int tm_ck = 0;
         private string Monitor_time = "";        // 命令資料
         private byte[] wbyte = Array.Empty<byte>();
+        private DateTime lastActionTime;
+        Stopwatch watch = new Stopwatch();
+
         //private byte[] rbyte;
 
         // 圖表數據（用於繪製）
@@ -126,10 +132,10 @@ namespace Particle.Forms
             try
             {
                 // 保存原始字體
-     //           Font originalFont = groupBoxMonitor.Font;
+                //           Font originalFont = groupBoxMonitor.Font;
 
                 // 改變 GroupBox 字體大小（只影響標題）
-      //          groupBoxMonitor.Font = new Font("Microsoft Sans Serif", 12, System.Drawing.FontStyle.Regular);
+                //          groupBoxMonitor.Font = new Font("Microsoft Sans Serif", 12, System.Drawing.FontStyle.Regular);
 
                 // 恢復所有子控件的原始字體
                 //foreach (Control control in groupBoxMonitor.Controls)
@@ -144,26 +150,37 @@ namespace Particle.Forms
                 pd_ini = System.IO.Path.Combine(appPath, "PD.ini");
                 //Logger.WriteParticleLog($"{(comboStockerName?.Text ?? "N/A")},{DateTime.Now:yyyy/MM/dd HH:mm:ss},{cnt_03},{cnt_05},{cnt_01}", GlobalData.logPath);
                 //Logger.WriteParticleLog($"{(string.IsNullOrEmpty(comboStockerName?.Text) ? "N/A" : comboStockerName.Text)},{DateTime.Now:yyyy/MM/dd HH:mm:ss},{cnt_03},{cnt_05},{cnt_01}", GlobalData.logPath);
-                 timer4.Start();
+                timer4.Start();
 
 
 
 
-                // 從 INI 檔案讀取 Alarm 路徑
+                // 從 INI 檔案讀取 Alarm 路徑（設定預設值以避免為 null）
                 alarm_csv = ConfigHelper.GetValue(pd_ini, "common", "Alarm_File_Path", "");
-                GlobalData.SERVERNAME = ConfigHelper.GetValue(pd_ini, "common", "SERVERNAME", "");
-                GlobalData.Monitor_Time = ConfigHelper.GetValue(pd_ini, "common", "Monitor_Time", "");
-                GlobalData.DATABASENAME = ConfigHelper.GetValue(pd_ini, "common", "DATABASENAME", "");
-                GlobalData.LOGINNAME = ConfigHelper.GetValue(pd_ini, "common", "LOGINNAME", "");
+                GlobalData.SERVERNAME = ConfigHelper.GetValue(pd_ini, "common", "SERVERNAME", "localhost");
+                GlobalData.Monitor_Time = ConfigHelper.GetValue(pd_ini, "common", "Monitor_Time", "1");
+                GlobalData.DATABASENAME = ConfigHelper.GetValue(pd_ini, "common", "DATABASENAME", "Particle_DB");
+                GlobalData.LOGINNAME = ConfigHelper.GetValue(pd_ini, "common", "LOGINNAME", "sa");
                 GlobalData.PASSWORD = ConfigHelper.GetValue(pd_ini, "common", "PASSWORD", "");
-                GlobalData.DB_Write = ConfigHelper.GetValue(pd_ini, "common", "DB_Write", "");
-                GlobalData.STK1 = ConfigHelper.GetValue(pd_ini, "common", "STK1_IP", "");
-                GlobalData.STK2 = ConfigHelper.GetValue(pd_ini, "common", "STK2_IP", "");
-                GlobalData.STK3 = ConfigHelper.GetValue(pd_ini, "common", "STK3_IP", "");
-                GlobalData.STK4 = ConfigHelper.GetValue(pd_ini, "common", "STK4_IP", "");
+                GlobalData.DB_Write = ConfigHelper.GetValue(pd_ini, "common", "DB_Write", "0");
+                GlobalData.STK1 = ConfigHelper.GetValue(pd_ini, "common", "STK1_IP", "127.0.0.1");
+                GlobalData.STK2 = ConfigHelper.GetValue(pd_ini, "common", "STK2_IP", "127.0.0.1");
+                GlobalData.STK3 = ConfigHelper.GetValue(pd_ini, "common", "STK3_IP", "127.0.0.1");
+                GlobalData.STK4 = ConfigHelper.GetValue(pd_ini, "common", "STK4_IP", "127.0.0.1");
 
-                Monitor_time = (int.Parse(GlobalData.Monitor_Time) * 1000).ToString();
-                txtTimerInterval.Text = GlobalData.Monitor_Time;
+                // 安全地解析 Monitor_Time，設定預設值
+                int monitorTimeValue = 1;
+                if (!string.IsNullOrWhiteSpace(GlobalData.Monitor_Time) && int.TryParse(GlobalData.Monitor_Time, out int parsedValue) && parsedValue > 0)
+                {
+                    monitorTimeValue = parsedValue;
+                }
+                Monitor_time = (monitorTimeValue * 1000).ToString();
+                txtTimerInterval.Text = monitorTimeValue.ToString();
+
+                //statusIndicator03.Status = (cnt_03 >= tx03_spc) ? LightStatus.Alarm : LightStatus.Warn;
+                //statusIndicator05.Status = (cnt_05 >= tx05_spc) ? LightStatus.Connected : LightStatus.Warn;
+                //statusIndicator10.Status = (cnt_01 >= tx10_spc) ? LightStatus.Warn : LightStatus.Warn;
+
 
                 // 初始化 Combo 列表
                 comboStockerName.Items.Clear();
@@ -180,10 +197,10 @@ namespace Particle.Forms
                 cnt_01 = 0;
                 k = 0;
 
-                // 讀取規格
-                tx03_spc = int.TryParse(txt03Spec.Text, out int spec03) ? spec03 : 30;
-                tx05_spc = int.TryParse(txt05Spec.Text, out int spec05) ? spec05 : 10;
-                tx10_spc = int.TryParse(txt10Spec.Text, out int spec10) ? spec10 : 1;
+                // 讀取規格（設定預設值）
+                tx03_spc = int.TryParse(txt03Spec.Text, out int spec03) && spec03 > 0 ? spec03 : 30;
+                tx05_spc = int.TryParse(txt05Spec.Text, out int spec05) && spec05 > 0 ? spec05 : 10;
+                tx10_spc = int.TryParse(txt10Spec.Text, out int spec10) && spec10 > 0 ? spec10 : 1;
 
                 // 初始化命令
                 string cmd = "AA550AFF5100F0F0F0000000FF00\r\n";
@@ -194,16 +211,16 @@ namespace Particle.Forms
                 btnSend.Enabled = false;
                 btnTimerToggle.Enabled = false;
 
-                // 設定計時器間隔
-                if (int.TryParse(Monitor_time, out int interval))
-                {
-                    timer2.Interval = interval;
-                    timer3.Interval = interval;
-                }
+                // 設定計時器間隔（確保有效值）
+                int timerInterval = monitorTimeValue > 0 ? monitorTimeValue * 1000 : 1000;
+                timer2.Interval = timerInterval;
+                timer3.Interval = timerInterval;
 
+                //設定連線時間初始值
+                lastActionTime = DateTime.Now;
                 // 設定 PictureBox 繪圖事件
                 //pictureBoxChart.Paint += new PaintEventHandler(PictureBoxChart_Paint);
-
+                watch.Start();
                 // 測試資料庫連接
                 // 寫入資料庫(DB_Write---1:寫入、0:不寫入)
                 if (GlobalData.DB_Write == "1")
@@ -217,12 +234,20 @@ namespace Particle.Forms
                         MessageBox.Show("Database connection failed. Check connection string.", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     }
                 }
+
+                // 如果 PD.ini 檔案不存在，顯示警告
+                if (!System.IO.File.Exists(pd_ini))
+                {
+                    Logger.Log("PD.ini file not found. Using default configuration.");
+                    MessageBox.Show("PD.ini file not found. Using default configuration values.", "Configuration Warning", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+
                 Logger.Log("Application started");
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error during initialization: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                Logger.Log($"MainForm_Load error: {ex.Message}");
+                MessageBox.Show($"Error during initialization: {ex.Message}\n\nStack Trace: {ex.StackTrace}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                Logger.Log($"MainForm_Load error: {ex.Message}\n{ex.StackTrace}");
             }
         }
 
@@ -284,6 +309,8 @@ namespace Particle.Forms
             try
             {
                 timer1.Start();
+
+
                 btnTimerToggle.Enabled = true;
                 //btnTimerToggle.Enabled = true;
                 btnSend.Enabled = true;
@@ -326,9 +353,16 @@ namespace Particle.Forms
                 if (tcpClient == null || !tcpClient.Connected)
                 {
                     tcpClient = new TcpClient();
+
+                    //tcpClient.ReceiveTimeout = 5000; // 設定 5 秒沒收到資料就噴 Exception
+                    //tcpClient.SendTimeout = 5000;    // 設定 5 秒送不出去就噴 Exception
+
                     tcpClient.BeginConnect(host, port, new AsyncCallback(OnConnectComplete), null);
                     lblClientStatus.Text = "Connecting...";
-                          statusIndicator_Connect.Status =LightStatus.Connecting;
+                    statusIndicator_Connect.Status = LightStatus.Connecting;
+                    lastActionTime = DateTime.Now;
+
+
                 }
                 else
                 {
@@ -353,9 +387,24 @@ namespace Particle.Forms
             {
                 lock (tcpClientLock)
                 {
-                    if (tcpClient == null)
+                    if (tcpClient == null || tcpClient.Connected == false)
                     {
                         Logger.Log("Connection callback received but tcpClient was disposed");
+
+                        ////lblClientStatus.Text = "Not Connected";
+
+                        ////// 確保狀態燈與控制項名稱正確
+                        ////statusIndicator_Connect.Status = LightStatus.Disconnected;
+
+                        ////btnConnect.Enabled = true;
+                        ////btnSend.Enabled = false;
+                        ////btnTimerToggle.Enabled = false;
+
+                        ////// 斷線後允許使用者重新選擇設備
+                        ////comboStockerName.Enabled = true;
+
+                        ////// 停止自動計時器
+                        ////timer1.Enabled = false;
                         return;
                     }
 
@@ -381,10 +430,20 @@ namespace Particle.Forms
             {
                 this.Invoke(new Action(() =>
                 {
-                    MessageBox.Show($"Connection failed: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    Logger.Log($"Connection failed: {ex.Message}", "Error");
                     lblClientStatus.Text = "Not Connected";
                     statusIndicator_Connect.Status = LightStatus.Disconnected;
                     btnConnect.Enabled = true;
+                    //20260429 ck add
+                    btnSend.Enabled = false;
+                    btnTimerToggle.Enabled = false;
+
+                    // 斷線後允許使用者重新選擇設備
+                    comboStockerName.Enabled = true;
+
+
+
+
                 }));
                 Logger.Log($"OnConnectComplete error: {ex.Message}");
             }
@@ -471,15 +530,19 @@ namespace Particle.Forms
                     {
                         cnt_03 = int.Parse(data.Substring(38, 8), System.Globalization.NumberStyles.HexNumber);
                         txt03Value.Text = cnt_03.ToString();
-                        SetIndicatorColor(indicator03, cnt_03 > tx03_spc ? System.Drawing.Color.Red : System.Drawing.Color.Green);
+                        //SetIndicatorColor(indicator03, cnt_03 > tx03_spc ? System.Drawing.Color.Red : System.Drawing.Color.Green);
+                        // SetIndicatorColor(statusIndicator03, cnt_03 > tx03_spc ? System.Drawing.Color.Red : System.Drawing.Color.Green);
+                        statusIndicator03.Status = (cnt_03 > tx03_spc) ? LightStatus.Alarm : LightStatus.Connected;
 
                         cnt_05 = int.Parse(data.Substring(46, 8), System.Globalization.NumberStyles.HexNumber);
                         txt05Value.Text = cnt_05.ToString();
-                        SetIndicatorColor(indicator05, cnt_05 > tx05_spc ? System.Drawing.Color.Red : System.Drawing.Color.Green);
+                        //SetIndicatorColor(indicator05, cnt_05 > tx05_spc ? System.Drawing.Color.Red : System.Drawing.Color.Green);
+                        statusIndicator05.Status = (cnt_05 > tx05_spc) ? LightStatus.Alarm : LightStatus.Connected;
 
                         cnt_01 = int.Parse(data.Substring(54, 8), System.Globalization.NumberStyles.HexNumber);
                         txt10Value.Text = cnt_01.ToString();
-                        SetIndicatorColor(indicator10, cnt_01 > tx10_spc ? System.Drawing.Color.Red : System.Drawing.Color.Green);
+                        //SetIndicatorColor(indicator10, cnt_01 > tx10_spc ? System.Drawing.Color.Red : System.Drawing.Color.Green);
+                        statusIndicator10.Status = (cnt_01 > tx10_spc) ? LightStatus.Alarm : LightStatus.Connected;
 
                         // 記錄數據到 CSV
                         string timestamp = DateTime.Now.ToString("yyyy/MM/dd HH:mm:ss");
@@ -663,6 +726,7 @@ namespace Particle.Forms
         private void SetIndicatorColor(Control control, System.Drawing.Color color)
         {
             control.BackColor = color;
+
         }
 
         /// <summary>
@@ -671,6 +735,7 @@ namespace Particle.Forms
         private void BtnDisconnect_Click(object sender, EventArgs e)
         {
             DisconnectClient();
+            watch.Restart();
         }
 
         /// <summary>
@@ -771,13 +836,13 @@ namespace Particle.Forms
             //    timer1.Enabled = false;
             //}
             // 1. 只有在 tcpClient 存在（不為 null）時，才需要執行關閉動作
-            if (tcpClient == null)
+            if (tcpClient == null || tcpClient.Connected == false)
             {
                 try
                 {
                     // 2. 徹底釋放通訊資源
-                    tcpClient.Close();
-                    tcpClient.Dispose();
+                    //tcpClient.Close();
+                    // tcpClient.Dispose();
 
 
                     this.Invoke(new Action(() =>
@@ -794,8 +859,20 @@ namespace Particle.Forms
                         // 斷線後允許使用者重新選擇設備
                         comboStockerName.Enabled = true;
 
-                        // 停止自動計時器
-                        timer1.Enabled = false;
+                        ////// 停止自動計時器
+                        //timer1.Enabled = false;
+                        timer1.Stop();
+                        watch.Restart();
+
+
+                        //if ((DateTime.Now - lastActionTime).TotalSeconds >= 10)
+                        //{
+                        //    Console.WriteLine("距離上次動作已經超過 10 秒");
+                        //    // 更新時間，避免重複觸發
+                        //    lastActionTime = DateTime.Now;
+                        //    BtnConnect_Click(this, EventArgs.Empty);
+                        //}
+
                     }));
 
 
@@ -803,13 +880,14 @@ namespace Particle.Forms
                 catch (Exception ex)
                 {
                     // 3. 避免關閉異常導致 UI 凍結，建議記錄 Log
-                     Logger.Log($"斷開連線時發生異常: {ex.Message}"); 
+                    Logger.Log($"斷開連線時發生異常: {ex.Message}");
                 }
                 finally
                 {
                     // 4. 確保變數回歸初始狀態
                     tcpClient = null;
                 }
+
             }
 
             // 5. 更新 UI 狀態（這部分無論物件原先是否為 null，在「斷線」邏輯中都應執行）
@@ -916,8 +994,22 @@ namespace Particle.Forms
             // 更新系統時間
             // lblTime_Main.Text = DateTime.Now.ToString("yyyy/MM/dd HH:mm:ss");
             this.Text = $"Particle Monitor V1.0  --  {DateTime.Now.ToString("yyyy/MM/dd HH:mm:ss")}";
+
+            if ((tcpClient == null || tcpClient.Connected == false) && watch.Elapsed.TotalSeconds > 10 && lblClientStatus.Text == "Not Connected")
+            {
+                Console.WriteLine("距離上次連線已經超過 10 秒");
+                // 更新時間，避免重複觸發
+                lastActionTime = DateTime.Now;
+                //watch.Restart();
+                //// 停止自動計時器
+                //timer1.Stop();
+                BtnConnect_Click(this, EventArgs.Empty);
+            }
         }
 
-      
+        private void queryPage1_Load(object sender, EventArgs e)
+        {
+
+        }
     }
 }

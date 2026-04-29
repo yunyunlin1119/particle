@@ -73,9 +73,13 @@ namespace Particle.Forms
             lbl10umVal = new Label();
             txt10Value = new TextBox();
             indicator03 = new Panel();
+            statusIndicator03 = new StatusIndicator();
             indicator10 = new Panel();
+            statusIndicator10 = new StatusIndicator();
             indicator05 = new Panel();
+            statusIndicator05 = new StatusIndicator();
             tabPage2 = new TabPage();
+            queryPage1 = new QueryPage();
             groupBoxParameter.SuspendLayout();
             groupBoxStocker.SuspendLayout();
             groupBoxSpec.SuspendLayout();
@@ -83,10 +87,15 @@ namespace Particle.Forms
             tabControl1.SuspendLayout();
             tabPage1.SuspendLayout();
             groupBox1.SuspendLayout();
+            indicator03.SuspendLayout();
+            indicator10.SuspendLayout();
+            indicator05.SuspendLayout();
+            tabPage2.SuspendLayout();
             SuspendLayout();
             // 
             // timer1
             // 
+            timer1.Interval = 6000;
             timer1.Tick += Timer1_Tick;
             // 
             // timer2
@@ -455,30 +464,64 @@ namespace Particle.Forms
             // 
             // indicator03
             // 
-            indicator03.BackColor = Color.Green;
+            indicator03.BackColor = Color.Transparent;
+            indicator03.Controls.Add(statusIndicator03);
             indicator03.Location = new Point(1126, 29);
             indicator03.Name = "indicator03";
             indicator03.Size = new Size(25, 25);
             indicator03.TabIndex = 36;
             // 
+            // statusIndicator03
+            // 
+            statusIndicator03.BackColor = Color.Transparent;
+            statusIndicator03.Location = new Point(1, 0);
+            statusIndicator03.Name = "statusIndicator03";
+            statusIndicator03.Size = new Size(24, 24);
+            statusIndicator03.Status = LightStatus.Disconnected;
+            statusIndicator03.TabIndex = 39;
+            statusIndicator03.Text = "statusIndicator1";
+            // 
             // indicator10
             // 
-            indicator10.BackColor = Color.Green;
+            indicator10.BackColor = Color.Transparent;
+            indicator10.Controls.Add(statusIndicator10);
             indicator10.Location = new Point(1126, 101);
             indicator10.Name = "indicator10";
             indicator10.Size = new Size(25, 25);
             indicator10.TabIndex = 38;
             // 
+            // statusIndicator10
+            // 
+            statusIndicator10.BackColor = Color.Transparent;
+            statusIndicator10.Location = new Point(1, 0);
+            statusIndicator10.Name = "statusIndicator10";
+            statusIndicator10.Size = new Size(24, 24);
+            statusIndicator10.Status = LightStatus.Disconnected;
+            statusIndicator10.TabIndex = 39;
+            statusIndicator10.Text = "statusIndicator1";
+            // 
             // indicator05
             // 
-            indicator05.BackColor = Color.Green;
+            indicator05.BackColor = Color.Transparent;
+            indicator05.Controls.Add(statusIndicator05);
             indicator05.Location = new Point(1126, 65);
             indicator05.Name = "indicator05";
             indicator05.Size = new Size(25, 25);
             indicator05.TabIndex = 37;
             // 
+            // statusIndicator05
+            // 
+            statusIndicator05.BackColor = Color.Transparent;
+            statusIndicator05.Location = new Point(1, 1);
+            statusIndicator05.Name = "statusIndicator05";
+            statusIndicator05.Size = new Size(24, 24);
+            statusIndicator05.Status = LightStatus.Disconnected;
+            statusIndicator05.TabIndex = 39;
+            statusIndicator05.Text = "statusIndicator1";
+            // 
             // tabPage2
             // 
+            tabPage2.Controls.Add(queryPage1);
             tabPage2.Location = new Point(4, 24);
             tabPage2.Name = "tabPage2";
             tabPage2.Padding = new Padding(3);
@@ -486,6 +529,15 @@ namespace Particle.Forms
             tabPage2.TabIndex = 1;
             tabPage2.Text = "Query";
             tabPage2.UseVisualStyleBackColor = true;
+            // 
+            // queryPage1
+            // 
+            queryPage1.Dock = DockStyle.Fill;
+            queryPage1.Location = new Point(3, 3);
+            queryPage1.Name = "queryPage1";
+            queryPage1.Size = new Size(1159, 616);
+            queryPage1.TabIndex = 0;
+            queryPage1.Load += queryPage1_Load;
             // 
             // MainForm
             // 
@@ -507,6 +559,10 @@ namespace Particle.Forms
             tabPage1.ResumeLayout(false);
             groupBox1.ResumeLayout(false);
             groupBox1.PerformLayout();
+            indicator03.ResumeLayout(false);
+            indicator10.ResumeLayout(false);
+            indicator05.ResumeLayout(false);
+            tabPage2.ResumeLayout(false);
             ResumeLayout(false);
         }
 
@@ -587,6 +643,10 @@ namespace Particle.Forms
         private TabPage tabPage1;
         private TabPage tabPage2;
         private GroupBox groupBox1;
+        private StatusIndicator statusIndicator03;
+        private StatusIndicator statusIndicator10;
+        private StatusIndicator statusIndicator05;
+        private QueryPage queryPage1;
         //  private TextBox txtMessage;
         //   private StatusIndicator statusIndicator1;
     }

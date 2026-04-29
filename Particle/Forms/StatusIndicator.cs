@@ -11,7 +11,9 @@ namespace Particle.Forms
     {
         Disconnected, // 斷線 (灰色)
         Connecting,   // 連線中 (橘色)
-        Connected     // 已連線 (綠色)
+        Connected,     // 已連線 (綠色)
+        Alarm,     // Alarm (紅色)
+        Warn     // WARN (黃色)
     }
 
     public class StatusIndicator : Control
@@ -55,6 +57,19 @@ namespace Particle.Forms
                     mainColor = Color.Orange;
                     centerColor = Color.FromArgb(255, 255, 230, 180);
                     break;
+                case LightStatus.Alarm:
+                    // 改為紅色系統
+                    mainColor = Color.Red;
+                    centerColor = Color.FromArgb(255, 255, 220, 220); // 淺紅/粉色中心
+                    break;
+
+                case LightStatus.Warn:
+                    // 使用深黃色 (Gold)
+                    mainColor = Color.Gold;
+                    // 中心色稍微調亮，維持發光感
+                    centerColor = Color.FromArgb(255, 255, 250, 220);
+                    break;
+
                 default: // Disconnected
                     mainColor = Color.DimGray;
                     centerColor = Color.LightGray;
