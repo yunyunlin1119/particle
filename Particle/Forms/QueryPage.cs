@@ -146,6 +146,7 @@ namespace Particle.Forms
 
                 // 綁定到 DataGridView
                 dgvData.DataSource = currentDataTable;
+                ApplyGridSpecHighlight();
 
                 // 更新記錄計數
                 lblRecordCount.Text = $"Total Records: {currentDataTable.Rows.Count}";
@@ -292,11 +293,76 @@ namespace Particle.Forms
 
         private void TxtSpec_TextChanged(object sender, EventArgs e)
         {
+            ApplyGridSpecHighlight();
+
             // 當 SPEC 值改變時，更新圖表
             if (currentDataTable?.Rows.Count > 0 && chkShowSpec.Checked)
             {
                 UpdateChart();
             }
+        }
+
+        private void ApplyGridSpecHighlight()
+        {
+            if (dgvData.Rows.Count == 0)
+            {
+                return;
+            }
+
+            double? spec03 = TryGetSpecValue(txtSpec03.Text);
+            double? spec05 = TryGetSpecValue(txtSpec05.Text);
+            double? spec10 = TryGetSpecValue(txtSpec10.Text);
+
+            foreach (DataGridViewRow row in dgvData.Rows)
+            {
+                if (row.IsNewRow)
+                {
+                    continue;
+                }
+
+                ApplySpecHighlight(row, "pd_03", spec03);
+                ApplySpecHighlight(row, "pd_05", spec05);
+                ApplySpecHighlight(row, "pd_10", spec10);
+            }
+        }
+
+        private static double? TryGetSpecValue(string text)
+        {
+            return double.TryParse(text, out double value) ? value : null;
+        }
+
+        private void ApplySpecHighlight(DataGridViewRow row, string columnName, double? specValue)
+        {
+            if (!dgvData.Columns.Contains(columnName))
+            {
+                return;
+            }
+
+            DataGridViewCell cell = row.Cells[columnName];
+            cell.Style.BackColor = System.Drawing.Color.White;
+            cell.Style.ForeColor = System.Drawing.Color.FromArgb(17, 24, 39);
+            cell.Style.SelectionBackColor = System.Drawing.Color.FromArgb(37, 99, 235);
+            cell.Style.SelectionForeColor = System.Drawing.Color.White;
+            cell.ToolTipText = string.Empty;
+
+            if (!specValue.HasValue || cell.Value == null || cell.Value == DBNull.Value)
+            {
+                return;
+            }
+
+            if (double.TryParse(cell.Value.ToString(), out double cellValue) && cellValue > specValue.Value)
+            {
+                cell.Style.BackColor = System.Drawing.Color.FromArgb(254, 226, 226);
+                cell.Style.ForeColor = System.Drawing.Color.FromArgb(153, 27, 27);
+                cell.Style.SelectionBackColor = System.Drawing.Color.FromArgb(220, 38, 38);
+                cell.Style.SelectionForeColor = System.Drawing.Color.White;
+                cell.ToolTipText = $"Value {cellValue} exceeds SPEC {specValue.Value}";
+            }
+        }
+
+        private void DgvData_DataBindingComplete(object sender, DataGridViewBindingCompleteEventArgs e)
+        {
+            ApplyGridSpecHighlight();
         }
 
         private void ChkShowChart_CheckedChanged(object sender, EventArgs e)
