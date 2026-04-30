@@ -63,6 +63,10 @@ namespace Particle.Forms
         List<double> chart05Data = new List<double>();
         List<double> chart10Data = new List<double>();
 
+        private readonly Dictionary<Control, Rectangle> monitorOriginalBounds = new Dictionary<Control, Rectangle>();
+        private Size monitorOriginalClientSize = Size.Empty;
+        private bool monitorScalingInitialized = false;
+
 
         //// Windows Authentication（推薦）
         //private static readonly string ConnectionString = 
@@ -243,11 +247,86 @@ namespace Particle.Forms
                 }
 
                 Logger.Log("Application started");
+                InitializeMonitorScaling();
             }
             catch (Exception ex)
             {
                 MessageBox.Show($"Error during initialization: {ex.Message}\n\nStack Trace: {ex.StackTrace}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 Logger.Log($"MainForm_Load error: {ex.Message}\n{ex.StackTrace}");
+            }
+        }
+
+        private void InitializeMonitorScaling()
+        {
+            if (monitorScalingInitialized)
+            {
+                return;
+            }
+
+            monitorOriginalClientSize = tabPage1.ClientSize;
+            CaptureMonitorControlLayout(tabPage1);
+            tabPage1.Resize += TabPage1_Resize;
+            monitorScalingInitialized = true;
+        }
+
+        private void CaptureMonitorControlLayout(Control parent)
+        {
+            foreach (Control control in parent.Controls)
+            {
+                monitorOriginalBounds[control] = control.Bounds;
+
+                if (control.Controls.Count > 0)
+                {
+                    CaptureMonitorControlLayout(control);
+                }
+            }
+        }
+
+        private void TabPage1_Resize(object sender, EventArgs e)
+        {
+            ApplyMonitorScaling();
+        }
+
+        private void ApplyMonitorScaling()
+        {
+            if (!monitorScalingInitialized || monitorOriginalClientSize.Width <= 0 || monitorOriginalClientSize.Height <= 0)
+            {
+                return;
+            }
+
+            float scaleX = (float)tabPage1.ClientSize.Width / monitorOriginalClientSize.Width;
+            float scaleY = (float)tabPage1.ClientSize.Height / monitorOriginalClientSize.Height;
+
+            tabPage1.SuspendLayout();
+            try
+            {
+                ScaleMonitorChildren(tabPage1, scaleX, scaleY);
+            }
+            finally
+            {
+                tabPage1.ResumeLayout();
+            }
+
+            formsPlot1.Refresh();
+        }
+
+        private void ScaleMonitorChildren(Control parent, float scaleX, float scaleY)
+        {
+            foreach (Control control in parent.Controls)
+            {
+                if (monitorOriginalBounds.TryGetValue(control, out Rectangle bounds))
+                {
+                    control.Bounds = new Rectangle(
+                        (int)Math.Round(bounds.X * scaleX),
+                        (int)Math.Round(bounds.Y * scaleY),
+                        Math.Max(1, (int)Math.Round(bounds.Width * scaleX)),
+                        Math.Max(1, (int)Math.Round(bounds.Height * scaleY)));
+                }
+
+                if (control.Controls.Count > 0)
+                {
+                    ScaleMonitorChildren(control, scaleX, scaleY);
+                }
             }
         }
 
@@ -313,7 +392,7 @@ namespace Particle.Forms
 
                 btnTimerToggle.Enabled = true;
                 //btnTimerToggle.Enabled = true;
-                btnSend.Enabled = true;
+                //btnSend.Enabled = true;
 
                 // 重置計數
                 k = 0;
@@ -420,6 +499,7 @@ namespace Particle.Forms
                         lblClientStatus.Text = "Connected.";
                         statusIndicator_Connect.Status = LightStatus.Connected;
                         comboStockerName.Enabled = false;
+                        btnSend.Enabled = true;
                         timer2.Start();
                     }));
 

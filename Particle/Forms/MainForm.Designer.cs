@@ -66,6 +66,7 @@ namespace Particle.Forms
             tabControl1 = new TabControl();
             tabPage1 = new TabPage();
             groupBox1 = new GroupBox();
+            groupBoxCurrentValues = new GroupBox();
             lbl03umVal = new Label();
             txt03Value = new TextBox();
             lbl05umVal = new Label();
@@ -87,6 +88,7 @@ namespace Particle.Forms
             tabControl1.SuspendLayout();
             tabPage1.SuspendLayout();
             groupBox1.SuspendLayout();
+            groupBoxCurrentValues.SuspendLayout();
             indicator03.SuspendLayout();
             indicator10.SuspendLayout();
             indicator05.SuspendLayout();
@@ -112,6 +114,7 @@ namespace Particle.Forms
             // 
             // groupBoxParameter
             // 
+            groupBoxParameter.BackColor = Color.WhiteSmoke;
             groupBoxParameter.Controls.Add(txtConnectPort);
             groupBoxParameter.Controls.Add(comboStockerName);
             groupBoxParameter.Controls.Add(lblParticleStatus);
@@ -122,6 +125,7 @@ namespace Particle.Forms
             groupBoxParameter.Controls.Add(btnTimerToggle);
             groupBoxParameter.Location = new Point(6, 20);
             groupBoxParameter.Name = "groupBoxParameter";
+            groupBoxParameter.Padding = new Padding(10, 8, 10, 8);
             groupBoxParameter.Size = new Size(277, 138);
             groupBoxParameter.TabIndex = 0;
             groupBoxParameter.TabStop = false;
@@ -129,6 +133,7 @@ namespace Particle.Forms
             // 
             // txtConnectPort
             // 
+            txtConnectPort.BorderStyle = BorderStyle.FixedSingle;
             txtConnectPort.Location = new Point(134, 82);
             txtConnectPort.Name = "txtConnectPort";
             txtConnectPort.Size = new Size(120, 23);
@@ -137,6 +142,7 @@ namespace Particle.Forms
             // 
             // comboStockerName
             // 
+            comboStockerName.DropDownStyle = ComboBoxStyle.DropDownList;
             comboStockerName.FormattingEnabled = true;
             comboStockerName.Items.AddRange(new object[] { "\"\"" });
             comboStockerName.Location = new Point(134, 20);
@@ -165,6 +171,7 @@ namespace Particle.Forms
             // 
             // txtClientIP
             // 
+            txtClientIP.BorderStyle = BorderStyle.FixedSingle;
             txtClientIP.Location = new Point(134, 51);
             txtClientIP.Name = "txtClientIP";
             txtClientIP.Size = new Size(120, 23);
@@ -182,20 +189,30 @@ namespace Particle.Forms
             // 
             // btnConnect
             // 
+            btnConnect.BackColor = Color.FromArgb(37, 99, 235);
+            btnConnect.FlatAppearance.BorderSize = 0;
+            btnConnect.FlatStyle = FlatStyle.Flat;
+            btnConnect.ForeColor = Color.White;
             btnConnect.Location = new Point(8, 110);
             btnConnect.Name = "btnConnect";
             btnConnect.Size = new Size(120, 25);
             btnConnect.TabIndex = 14;
             btnConnect.Text = "Connect";
+            btnConnect.UseVisualStyleBackColor = false;
             btnConnect.Click += BtnConnect_Click;
             // 
             // btnTimerToggle
             // 
+            btnTimerToggle.BackColor = Color.FromArgb(75, 85, 99);
+            btnTimerToggle.FlatAppearance.BorderSize = 0;
+            btnTimerToggle.FlatStyle = FlatStyle.Flat;
+            btnTimerToggle.ForeColor = Color.White;
             btnTimerToggle.Location = new Point(134, 110);
             btnTimerToggle.Name = "btnTimerToggle";
             btnTimerToggle.Size = new Size(120, 25);
             btnTimerToggle.TabIndex = 12;
             btnTimerToggle.Text = "Connect Close";
+            btnTimerToggle.UseVisualStyleBackColor = false;
             btnTimerToggle.Click += BtnDisconnect_Click;
             // 
             // lblClientStatus
@@ -209,10 +226,12 @@ namespace Particle.Forms
             // 
             // groupBoxStocker
             // 
+            groupBoxStocker.BackColor = Color.WhiteSmoke;
             groupBoxStocker.Controls.Add(lblClientStatus);
             groupBoxStocker.Controls.Add(statusIndicator_Connect);
             groupBoxStocker.Location = new Point(312, 20);
             groupBoxStocker.Name = "groupBoxStocker";
+            groupBoxStocker.Padding = new Padding(10, 8, 10, 8);
             groupBoxStocker.Size = new Size(120, 138);
             groupBoxStocker.TabIndex = 1;
             groupBoxStocker.TabStop = false;
@@ -230,6 +249,7 @@ namespace Particle.Forms
             // 
             // groupBoxSpec
             // 
+            groupBoxSpec.BackColor = Color.WhiteSmoke;
             groupBoxSpec.Controls.Add(txt10Spec);
             groupBoxSpec.Controls.Add(lblSpec10);
             groupBoxSpec.Controls.Add(txt05Spec);
@@ -238,6 +258,7 @@ namespace Particle.Forms
             groupBoxSpec.Controls.Add(lblSpec03);
             groupBoxSpec.Location = new Point(457, 20);
             groupBoxSpec.Name = "groupBoxSpec";
+            groupBoxSpec.Padding = new Padding(10, 8, 10, 8);
             groupBoxSpec.Size = new Size(171, 138);
             groupBoxSpec.TabIndex = 2;
             groupBoxSpec.TabStop = false;
@@ -245,6 +266,7 @@ namespace Particle.Forms
             // 
             // txt10Spec
             // 
+            txt10Spec.BorderStyle = BorderStyle.FixedSingle;
             txt10Spec.Location = new Point(74, 93);
             txt10Spec.Name = "txt10Spec";
             txt10Spec.Size = new Size(80, 23);
@@ -261,6 +283,7 @@ namespace Particle.Forms
             // 
             // txt05Spec
             // 
+            txt05Spec.BorderStyle = BorderStyle.FixedSingle;
             txt05Spec.Location = new Point(74, 63);
             txt05Spec.Name = "txt05Spec";
             txt05Spec.Size = new Size(80, 23);
@@ -277,6 +300,7 @@ namespace Particle.Forms
             // 
             // txt03Spec
             // 
+            txt03Spec.BorderStyle = BorderStyle.FixedSingle;
             txt03Spec.Location = new Point(74, 33);
             txt03Spec.Name = "txt03Spec";
             txt03Spec.Size = new Size(80, 23);
@@ -293,16 +317,17 @@ namespace Particle.Forms
             // 
             // lblTimerSet
             // 
-            lblTimerSet.Location = new Point(12, 22);
+            lblTimerSet.Location = new Point(6, 22);
             lblTimerSet.Name = "lblTimerSet";
-            lblTimerSet.Size = new Size(131, 23);
+            lblTimerSet.Size = new Size(130, 23);
             lblTimerSet.TabIndex = 16;
             lblTimerSet.Text = "Monitor Time  (sec) :";
-            lblTimerSet.TextAlign = ContentAlignment.MiddleRight;
+            lblTimerSet.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // txtTimerInterval
             // 
-            txtTimerInterval.Location = new Point(149, 22);
+            txtTimerInterval.BorderStyle = BorderStyle.FixedSingle;
+            txtTimerInterval.Location = new Point(169, 20);
             txtTimerInterval.Name = "txtTimerInterval";
             txtTimerInterval.Size = new Size(80, 23);
             txtTimerInterval.TabIndex = 17;
@@ -317,49 +342,61 @@ namespace Particle.Forms
             // 
             // btnSend
             // 
-            btnSend.Location = new Point(6, 93);
+            btnSend.BackColor = Color.FromArgb(37, 99, 235);
+            btnSend.FlatAppearance.BorderSize = 0;
+            btnSend.FlatStyle = FlatStyle.Flat;
+            btnSend.ForeColor = Color.White;
+            btnSend.Location = new Point(13, 93);
             btnSend.Name = "btnSend";
-            btnSend.Size = new Size(120, 23);
+            btnSend.Size = new Size(112, 23);
             btnSend.TabIndex = 15;
             btnSend.Text = "Send";
+            btnSend.UseVisualStyleBackColor = false;
             btnSend.Click += BtnSend_Click;
             // 
             // btnTimerDisable
             // 
-            btnTimerDisable.Location = new Point(130, 93);
+            btnTimerDisable.BackColor = Color.FromArgb(75, 85, 99);
+            btnTimerDisable.FlatAppearance.BorderSize = 0;
+            btnTimerDisable.FlatStyle = FlatStyle.Flat;
+            btnTimerDisable.ForeColor = Color.White;
+            btnTimerDisable.Location = new Point(144, 93);
             btnTimerDisable.Name = "btnTimerDisable";
-            btnTimerDisable.Size = new Size(120, 23);
+            btnTimerDisable.Size = new Size(105, 23);
             btnTimerDisable.TabIndex = 13;
             btnTimerDisable.Text = "Timer Disable";
+            btnTimerDisable.UseVisualStyleBackColor = false;
             btnTimerDisable.Click += BtnTimerToggle_Click;
             // 
             // groupBoxFunction
             // 
+            groupBoxFunction.BackColor = Color.WhiteSmoke;
             groupBoxFunction.Controls.Add(btnSend);
             groupBoxFunction.Controls.Add(btnTimerDisable);
             groupBoxFunction.Controls.Add(lblTimerSet);
             groupBoxFunction.Controls.Add(txtTimerInterval);
-            groupBoxFunction.Location = new Point(663, 20);
+            groupBoxFunction.Location = new Point(651, 20);
             groupBoxFunction.Name = "groupBoxFunction";
-            groupBoxFunction.Size = new Size(250, 138);
+            groupBoxFunction.Padding = new Padding(10, 8, 10, 8);
+            groupBoxFunction.Size = new Size(262, 138);
             groupBoxFunction.TabIndex = 11;
             groupBoxFunction.TabStop = false;
             groupBoxFunction.Text = "System Command";
             // 
             // formsPlot1
             // 
-            formsPlot1.Dock = DockStyle.Bottom;
-            formsPlot1.Location = new Point(3, 229);
+            formsPlot1.Location = new Point(3, 224);
             formsPlot1.Name = "formsPlot1";
-            formsPlot1.Size = new Size(1159, 390);
+            formsPlot1.Size = new Size(1159, 395);
             formsPlot1.TabIndex = 10;
             // 
             // txtMessage
             // 
             txtMessage.BackColor = Color.WhiteSmoke;
-            txtMessage.Location = new Point(6, 164);
+            txtMessage.BorderStyle = BorderStyle.FixedSingle;
+            txtMessage.Location = new Point(6, 170);
             txtMessage.Name = "txtMessage";
-            txtMessage.Size = new Size(974, 23);
+            txtMessage.Size = new Size(1145, 23);
             txtMessage.TabIndex = 18;
             // 
             // tabControl1
@@ -375,6 +412,7 @@ namespace Particle.Forms
             // 
             // tabPage1
             // 
+            tabPage1.BackColor = Color.FromArgb(243, 244, 246);
             tabPage1.Controls.Add(groupBox1);
             tabPage1.Controls.Add(formsPlot1);
             tabPage1.Location = new Point(4, 24);
@@ -387,31 +425,46 @@ namespace Particle.Forms
             // 
             // groupBox1
             // 
-            groupBox1.Controls.Add(lbl03umVal);
-            groupBox1.Controls.Add(txt03Value);
+            groupBox1.BackColor = Color.White;
+            groupBox1.Controls.Add(groupBoxCurrentValues);
             groupBox1.Controls.Add(txtMessage);
-            groupBox1.Controls.Add(lbl05umVal);
             groupBox1.Controls.Add(groupBoxStocker);
-            groupBox1.Controls.Add(txt05Value);
             groupBox1.Controls.Add(groupBoxSpec);
-            groupBox1.Controls.Add(lbl10umVal);
             groupBox1.Controls.Add(groupBoxFunction);
-            groupBox1.Controls.Add(txt10Value);
             groupBox1.Controls.Add(groupBoxParameter);
-            groupBox1.Controls.Add(indicator03);
-            groupBox1.Controls.Add(indicator10);
-            groupBox1.Controls.Add(indicator05);
-            groupBox1.Dock = DockStyle.Top;
             groupBox1.Location = new Point(3, 3);
             groupBox1.Name = "groupBox1";
-            groupBox1.Size = new Size(1159, 220);
+            groupBox1.Padding = new Padding(10, 8, 10, 8);
+            groupBox1.Size = new Size(1159, 215);
             groupBox1.TabIndex = 19;
             groupBox1.TabStop = false;
+            groupBox1.Text = "Realtime Monitor";
+            // 
+            // groupBoxCurrentValues
+            // 
+            groupBoxCurrentValues.BackColor = Color.WhiteSmoke;
+            groupBoxCurrentValues.Controls.Add(lbl03umVal);
+            groupBoxCurrentValues.Controls.Add(txt03Value);
+            groupBoxCurrentValues.Controls.Add(lbl05umVal);
+            groupBoxCurrentValues.Controls.Add(txt05Value);
+            groupBoxCurrentValues.Controls.Add(lbl10umVal);
+            groupBoxCurrentValues.Controls.Add(txt10Value);
+            groupBoxCurrentValues.Controls.Add(indicator03);
+            groupBoxCurrentValues.Controls.Add(indicator10);
+            groupBoxCurrentValues.Controls.Add(indicator05);
+            groupBoxCurrentValues.Location = new Point(937, 20);
+            groupBoxCurrentValues.Name = "groupBoxCurrentValues";
+            groupBoxCurrentValues.Padding = new Padding(10, 8, 10, 8);
+            groupBoxCurrentValues.Size = new Size(214, 138);
+            groupBoxCurrentValues.TabIndex = 39;
+            groupBoxCurrentValues.TabStop = false;
+            groupBoxCurrentValues.Text = "Current Values";
             // 
             // lbl03umVal
             // 
             lbl03umVal.AutoSize = true;
-            lbl03umVal.Location = new Point(967, 29);
+            lbl03umVal.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lbl03umVal.Location = new Point(16, 33);
             lbl03umVal.Name = "lbl03umVal";
             lbl03umVal.Size = new Size(45, 15);
             lbl03umVal.TabIndex = 30;
@@ -419,17 +472,20 @@ namespace Particle.Forms
             // 
             // txt03Value
             // 
-            txt03Value.Location = new Point(1030, 29);
+            txt03Value.BorderStyle = BorderStyle.FixedSingle;
+            txt03Value.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            txt03Value.Location = new Point(81, 30);
             txt03Value.Name = "txt03Value";
             txt03Value.ReadOnly = true;
-            txt03Value.Size = new Size(86, 23);
+            txt03Value.Size = new Size(83, 23);
             txt03Value.TabIndex = 31;
             txt03Value.Text = "0";
             // 
             // lbl05umVal
             // 
             lbl05umVal.AutoSize = true;
-            lbl05umVal.Location = new Point(967, 65);
+            lbl05umVal.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lbl05umVal.Location = new Point(16, 66);
             lbl05umVal.Name = "lbl05umVal";
             lbl05umVal.Size = new Size(45, 15);
             lbl05umVal.TabIndex = 32;
@@ -437,17 +493,20 @@ namespace Particle.Forms
             // 
             // txt05Value
             // 
-            txt05Value.Location = new Point(1030, 65);
+            txt05Value.BorderStyle = BorderStyle.FixedSingle;
+            txt05Value.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            txt05Value.Location = new Point(81, 63);
             txt05Value.Name = "txt05Value";
             txt05Value.ReadOnly = true;
-            txt05Value.Size = new Size(86, 23);
+            txt05Value.Size = new Size(83, 23);
             txt05Value.TabIndex = 33;
             txt05Value.Text = "0";
             // 
             // lbl10umVal
             // 
             lbl10umVal.AutoSize = true;
-            lbl10umVal.Location = new Point(967, 101);
+            lbl10umVal.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lbl10umVal.Location = new Point(16, 99);
             lbl10umVal.Name = "lbl10umVal";
             lbl10umVal.Size = new Size(45, 15);
             lbl10umVal.TabIndex = 34;
@@ -455,10 +514,12 @@ namespace Particle.Forms
             // 
             // txt10Value
             // 
-            txt10Value.Location = new Point(1030, 101);
+            txt10Value.BorderStyle = BorderStyle.FixedSingle;
+            txt10Value.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            txt10Value.Location = new Point(81, 96);
             txt10Value.Name = "txt10Value";
             txt10Value.ReadOnly = true;
-            txt10Value.Size = new Size(86, 23);
+            txt10Value.Size = new Size(83, 23);
             txt10Value.TabIndex = 35;
             txt10Value.Text = "0";
             // 
@@ -466,7 +527,7 @@ namespace Particle.Forms
             // 
             indicator03.BackColor = Color.Transparent;
             indicator03.Controls.Add(statusIndicator03);
-            indicator03.Location = new Point(1126, 29);
+            indicator03.Location = new Point(174, 29);
             indicator03.Name = "indicator03";
             indicator03.Size = new Size(25, 25);
             indicator03.TabIndex = 36;
@@ -485,7 +546,7 @@ namespace Particle.Forms
             // 
             indicator10.BackColor = Color.Transparent;
             indicator10.Controls.Add(statusIndicator10);
-            indicator10.Location = new Point(1126, 101);
+            indicator10.Location = new Point(174, 95);
             indicator10.Name = "indicator10";
             indicator10.Size = new Size(25, 25);
             indicator10.TabIndex = 38;
@@ -504,7 +565,7 @@ namespace Particle.Forms
             // 
             indicator05.BackColor = Color.Transparent;
             indicator05.Controls.Add(statusIndicator05);
-            indicator05.Location = new Point(1126, 65);
+            indicator05.Location = new Point(174, 62);
             indicator05.Name = "indicator05";
             indicator05.Size = new Size(25, 25);
             indicator05.TabIndex = 37;
@@ -535,6 +596,7 @@ namespace Particle.Forms
             queryPage1.Dock = DockStyle.Fill;
             queryPage1.Location = new Point(3, 3);
             queryPage1.Name = "queryPage1";
+            queryPage1.Padding = new Padding(3);
             queryPage1.Size = new Size(1159, 616);
             queryPage1.TabIndex = 0;
             queryPage1.Load += queryPage1_Load;
@@ -559,6 +621,8 @@ namespace Particle.Forms
             tabPage1.ResumeLayout(false);
             groupBox1.ResumeLayout(false);
             groupBox1.PerformLayout();
+            groupBoxCurrentValues.ResumeLayout(false);
+            groupBoxCurrentValues.PerformLayout();
             indicator03.ResumeLayout(false);
             indicator10.ResumeLayout(false);
             indicator05.ResumeLayout(false);
@@ -643,6 +707,7 @@ namespace Particle.Forms
         private TabPage tabPage1;
         private TabPage tabPage2;
         private GroupBox groupBox1;
+        private GroupBox groupBoxCurrentValues;
         private StatusIndicator statusIndicator03;
         private StatusIndicator statusIndicator10;
         private StatusIndicator statusIndicator05;

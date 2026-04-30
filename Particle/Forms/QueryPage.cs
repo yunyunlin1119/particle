@@ -146,6 +146,8 @@ namespace Particle.Forms
 
                 // 綁定到 DataGridView
                 dgvData.DataSource = currentDataTable;
+                // 假設你的 DataGridView 名稱為 dataGridView1，且 m_time 是第 1 欄 (索引從 0 開始)
+                dgvData.Columns["m_time"].DefaultCellStyle.Format = "yyyy/MM/dd HH:mm:ss";
                 ApplyGridSpecHighlight();
 
                 // 更新記錄計數
@@ -178,7 +180,8 @@ namespace Particle.Forms
             formsPlot1.Plot.Clear();
 
             // 準備時間和數值數據
-            var times = new List<DateTime>();
+              var times = new List<DateTime>();
+            //var times  = new List<string>();
             var values03 = new List<double>();
             var values05 = new List<double>();
             var values10 = new List<double>();
